@@ -31,10 +31,6 @@ public class Block {
         this.id = id;
     }
 
-    public Block(Long id) {
-        this.id = id;
-    }
-
     public Long getId() {
         return id;
     }
