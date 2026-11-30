@@ -4,10 +4,12 @@ import org.example.diplomagradle.api.messages.StringMessage;
 import org.example.diplomagradle.datamodel.entity.users.Role;
 import org.example.diplomagradle.datamodel.entity.users.User;
 import org.example.diplomagradle.service.role.RoleServiceInterface;
+import org.example.diplomagradle.service.user.CurrentUserProvider;
 import org.example.diplomagradle.service.user.RegisterUserValues;
 import org.example.diplomagradle.service.user.UserServiceInterface;
 import org.example.diplomagradle.service.user.UserValues;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,8 +19,12 @@ import java.util.List;
 public class UserApiController {
     private final UserServiceInterface userServiceInterface;
 
-    public UserApiController(UserServiceInterface userServiceInterface) {
+    private final CurrentUserProvider currentUserProvider;
+
+    public UserApiController(UserServiceInterface userServiceInterface,
+                             CurrentUserProvider currentUserProvider) {
         this.userServiceInterface = userServiceInterface;
+        this.currentUserProvider = currentUserProvider;
     }
 
     //добавление пользователя
@@ -71,4 +77,17 @@ public class UserApiController {
         return (new StringMessage("Success"));
     }
 
+    //получение регистрации пользователя для подключения фронтенда
+    @GetMapping("/me")
+    public ResponseEntity<CurrentUserResponse> getCurrentUserApi() {
+        User user = currentUserProvider.getCurrentUser();
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(new CurrentUserResponse(
+                user.getUsername(),
+                user.getName(),
+                user.getRole().getName()
+        ));
+    }
 }

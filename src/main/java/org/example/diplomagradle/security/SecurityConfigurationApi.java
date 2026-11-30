@@ -21,6 +21,7 @@ public class SecurityConfigurationApi {
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(r ->
                         r.requestMatchers(HttpMethod.POST, "/api/user/register").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/user/me").authenticated()
                                 .requestMatchers("/api/user", "/api/user/**").hasRole("ADMIN")
                                 .requestMatchers(("/api/role/**")).hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.GET, "/api/block", "/api/block/**").authenticated()
@@ -31,7 +32,18 @@ public class SecurityConfigurationApi {
                                 .requestMatchers("/api/metric-test-data/**").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.GET, "/api/wagon", "/api/wagon/**").authenticated()
                                 .requestMatchers("/api/wagon", "/api/wagon/**").hasRole("ADMIN")
-                                .anyRequest().authenticated()
+                                .anyRequest().authenticated())
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(401);
+                            response.setContentType("application/json");
+                            response.getWriter().write("{\"error\":\"Unauthorized\"}");
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(403);
+                            response.setContentType("application/json");
+                            response.getWriter().write("{\"error\":\"Forbidden\"}");
+                        })
                 );
         return httpSecurity.build();
     }
