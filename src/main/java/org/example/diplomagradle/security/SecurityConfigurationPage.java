@@ -17,7 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfigurationPage {
     @Bean
     @Order(2)
-    public SecurityFilterChain securityFilterChainPage(HttpSecurity httpSecurity){
+    public SecurityFilterChain securityFilterChainPage(HttpSecurity httpSecurity) {
         httpSecurity
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/login"))
                 .authorizeHttpRequests(r -> r
@@ -40,8 +40,37 @@ public class SecurityConfigurationPage {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .permitAll()
-                        .defaultSuccessUrl("/", true)
-                        .permitAll()
+                        .successHandler((request, response, authentication) -> {
+                            String origin = request.getHeader("Origin");
+                            if ("http://localhost:5173".equals(origin)) {
+                                // React-фронт (Vite Proxy): отдаем 200 OK без редиректа
+                                response.setStatus(200);
+                                response.setContentType("application/json");
+                                response.getWriter().write("{\"success\":true}");
+                            } else {
+                                // Thymeleaf (MVC): стандартный редирект
+                                response.sendRedirect("/");
+                            }
+                        })
+                        .failureHandler((request, response, exception) -> {
+                            String origin = request.getHeader("Origin");
+                            if ("http://localhost:5173".equals(origin)) {
+                                // React-фронт: отдаем 401 JSON
+                                response.setStatus(401);
+                                response.setContentType("application/json");
+                                response.getWriter().write("{\"error\":\"Unauthorized\"}");
+                            } else {
+                                // Thymeleaf (MVC): стандартный редирект с ошибкой
+                                response.sendRedirect("/login?error");
+                            }
+                        })
+                )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .deleteCookies("JSESSIONID")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
                 );
         return httpSecurity.build();
     }
@@ -50,25 +79,4 @@ public class SecurityConfigurationPage {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
-    // сервис для работы с пользователями
-    // реализованный в виде in-memory заглушки
-//    @Bean
-//    public UserDetailsService userDetailsService() {
-//        // подготовим тестовых пользователей через встроенные типы
-//        UserDetails user = User.builder()
-//            .username("user")
-//            .password("qwerty")
-//            .passwordEncoder(passwordEncoder()::encode)
-//            .build();
-//        UserDetails admin = User.builder()
-//                .username("admin")
-//                .password("qwerty")
-//                .passwordEncoder(passwordEncoder()::encode)
-//                .roles("ADMIN")
-//                .build();
-//
-//        // подготовка тестовой имплементации UserDetailsService
-//        return new InMemoryUserDetailsManager(user, admin);
-//    }
 }

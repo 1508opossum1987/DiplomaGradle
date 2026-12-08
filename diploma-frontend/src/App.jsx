@@ -1,19 +1,47 @@
-import { useAuth } from './context/AuthContext.jsx'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import LoginPage from './pages/LoginPage'
+import Dashboard from './pages/Dashboard'
+import MetricPage from './pages/MetricPage'
+import BlockPage from './pages/BlockPage'
+import ProtectedRoute from './components/ProtectedRoute'
+import Layout from './components/Layout'
 
 function App() {
-    const { user, loading } = useAuth()
-
-    if (loading) return <p>Загрузка...</p>
-
     return (
-        <div style={{ padding: 20 }}>
-            <h1>AuthContext тест</h1>
-            {user ? (
-                <pre>{JSON.stringify(user, null, 2)}</pre>
-            ) : (
-                <p>Не залогинен (401)</p>
-            )}
-        </div>
+        <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+                path="/"
+                element={
+                    <ProtectedRoute>
+                        <Layout>
+                            <Dashboard />
+                        </Layout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/metric/:id"
+                element={
+                    <ProtectedRoute>
+                        <Layout>
+                            <MetricPage />
+                        </Layout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/block/:id"
+                element={
+                    <ProtectedRoute>
+                        <Layout>
+                            <BlockPage />
+                        </Layout>
+                    </ProtectedRoute>
+                }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
     )
 }
 

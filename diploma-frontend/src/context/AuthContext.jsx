@@ -1,4 +1,4 @@
-//контекст утентификации пользователей
+//контекст аутентификации пользователей
 import { createContext, useContext, useEffect, useState } from 'react'
 import axiosInstance from '../api/axiosInstance'
 
