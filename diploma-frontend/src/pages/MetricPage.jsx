@@ -3,11 +3,14 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getMetricById } from '../api/metricsApi.js'
 import { getMetricValuesByMetricId } from '../api/metricValuesApi.js'
 import MetricValueForm from '../components/MetricValueForm.jsx'
+import MetricChart from '../components/MetricChart'
+import { useColorSettings } from '../context/ColorSettingsContext'
 import '../styles/metric-page.css'
 
 export default function MetricPage() {
     const { id } = useParams()
     const navigate = useNavigate()
+    const { getColorsForBlock } = useColorSettings()
 
     const [metric, setMetric] = useState(null)
     const [values, setValues] = useState([])
@@ -24,7 +27,6 @@ export default function MetricPage() {
                 getMetricById(id),
                 getMetricValuesByMetricId(id).catch(() => [])
             ])
-
             setMetric(metricData)
             const sortedValues = [...valuesData].sort((a, b) => {
                 if (a.year !== b.year) return b.year - a.year
@@ -64,6 +66,8 @@ export default function MetricPage() {
     if (error) return <div className="metric-page-status metric-page-status--error">{error}</div>
     if (!metric) return <div className="metric-page-status">Метрика не найдена</div>
 
+    const { planColor, factColor } = getColorsForBlock(metric.block?.title)
+
     return (
         <div className="metric-page">
             <div className="page-nav">
@@ -74,6 +78,10 @@ export default function MetricPage() {
             <div className="metric-page__header">
                 <h1 className="metric-page__title">{metric.metricName} ({metric.unit})</h1>
             </div>
+
+            {values.length > 0 && (
+                <MetricChart values={values} planColor={planColor} factColor={factColor} />
+            )}
 
             <div className="metric-page__table-wrapper">
                 <table className="metric-history-table">
@@ -103,10 +111,7 @@ export default function MetricPage() {
                                 <td>{val.updatedBy ?? '—'}</td>
                                 <td>{val.updatedAt ? val.updatedAt.replace('T', ' ').substring(0, 16) : '—'}</td>
                                 <td className="action-cell">
-                                    <button
-                                        className="metric-table__btn"
-                                        onClick={() => handleOpenEdit(val)}
-                                    >
+                                    <button className="metric-table__btn" onClick={() => handleOpenEdit(val)}>
                                         Редактировать
                                     </button>
                                 </td>

@@ -84,6 +84,7 @@
 .metric-table__col-unit { width: 15%; }
 .metric-table__col-plan { width: 15%; text-align: right; }
 .metric-table__col-fact { width: 15%; text-align: right; }
+.metric-table__col-spark { width: 16%; }
 .metric-table__col-action { width: 15%; text-align: right; }
 
 .metric-table__num {

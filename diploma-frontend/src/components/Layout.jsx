@@ -30,13 +30,13 @@ export default function Layout({ children }) {
                         <div className="user-info">
                             <span>{user.name} ({user.role})</span>
                             {user.role === 'ADMIN' && (
-                                <button
-                                    onClick={() => navigate('/admin')}
-                                    className="logout-btn"
-                                >
+                                <button onClick={() => navigate('/admin')} className="logout-btn">
                                     Админка
                                 </button>
                             )}
+                            <button onClick={() => navigate('/settings')} className="logout-btn">
+                                Настройки
+                            </button>
                             <button onClick={handleLogout} className="logout-btn">
                                 Выйти
                             </button>

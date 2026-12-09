@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getMetricById } from '../api/metricsApi.js'
 import { getMetricValuesByMetricId, deleteMetricValue } from '../api/metricValuesApi.js'
 import MetricValueForm from '../components/MetricValueForm.jsx'
+import MetricChart from '../components/MetricChart'
+import { useColorSettings } from '../context/ColorSettingsContext'
 import { useAuth } from '../context/AuthContext'
 import '../styles/metric-page.css'
 
@@ -10,6 +12,7 @@ export default function AdminMetricPage() {
     const { id } = useParams()
     const navigate = useNavigate()
     const { user } = useAuth()
+    const { getColorsForBlock } = useColorSettings()
 
     const [metric, setMetric] = useState(null)
     const [values, setValues] = useState([])
@@ -21,9 +24,7 @@ export default function AdminMetricPage() {
     const [editingValue, setEditingValue] = useState(null)
 
     useEffect(() => {
-        if (user && user.role !== 'ADMIN') {
-            navigate('/')
-        }
+        if (user && user.role !== 'ADMIN') navigate('/')
     }, [user, navigate])
 
     const loadData = async () => {
@@ -33,7 +34,6 @@ export default function AdminMetricPage() {
                 getMetricById(id),
                 getMetricValuesByMetricId(id).catch(() => [])
             ])
-
             setMetric(metricData)
             const sortedValues = [...valuesData].sort((a, b) => {
                 if (a.year !== b.year) return b.year - a.year
@@ -81,15 +81,15 @@ export default function AdminMetricPage() {
             setActionMessage({ type: 'success', text: 'Значение удалено.' })
             await loadData()
         } catch (err) {
-            const status = err.response?.status
-            if (status === 403) setActionMessage({ type: 'error', text: 'Нет прав.' })
-            else setActionMessage({ type: 'error', text: 'Ошибка удаления.' })
+            setActionMessage({ type: 'error', text: 'Ошибка удаления.' })
         }
     }
 
     if (loading) return <div className="metric-page-status">Загрузка данных...</div>
     if (error) return <div className="metric-page-status metric-page-status--error">{error}</div>
     if (!metric) return <div className="metric-page-status">Метрика не найдена</div>
+
+    const { planColor, factColor } = getColorsForBlock(metric.block?.title)
 
     return (
         <div className="metric-page">
@@ -101,6 +101,10 @@ export default function AdminMetricPage() {
             <div className="metric-page__header">
                 <h1 className="metric-page__title">{metric.metricName} ({metric.unit})</h1>
             </div>
+
+            {values.length > 0 && (
+                <MetricChart values={values} planColor={planColor} factColor={factColor} />
+            )}
 
             <div className="metric-page__toolbar">
                 <button className="btn-add" onClick={handleOpenCreate}>
@@ -142,16 +146,10 @@ export default function AdminMetricPage() {
                                 <td>{val.updatedBy ?? '—'}</td>
                                 <td>{val.updatedAt ? val.updatedAt.replace('T', ' ').substring(0, 16) : '—'}</td>
                                 <td className="action-cell">
-                                    <button
-                                        className="btn-edit-small"
-                                        onClick={() => handleOpenEdit(val)}
-                                    >
+                                    <button className="btn-edit-small" onClick={() => handleOpenEdit(val)}>
                                         Редактировать
                                     </button>
-                                    <button
-                                        className="btn-delete-small"
-                                        onClick={() => handleDelete(val.id)}
-                                    >
+                                    <button className="btn-delete-small" onClick={() => handleDelete(val.id)}>
                                         Удалить
                                     </button>
                                 </td>

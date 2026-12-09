@@ -4,23 +4,15 @@ import { getAllBlocks } from '../api/blocksApi'
 import { getAllMetrics } from '../api/metricsApi.js'
 import { getMetricValuesByMetricId } from '../api/metricValuesApi'
 import MetricTable from '../components/MetricTable'
+import { useColorSettings } from '../context/ColorSettingsContext'
 import '../styles/dashboard.css'
-
-function getBlockColorClass(title) {
-    const t = title.trim().toLowerCase()
-    if (t.includes('безопас')) return 'block-section--safety'
-    if (t.includes('качеств')) return 'block-section--quality'
-    if (t.includes('производ')) return 'block-section--production'
-    if (t.includes('эконом')) return 'block-section--economy'
-    if (t.includes('культур')) return 'block-section--culture'
-    return 'block-section--default'
-}
 
 export default function Dashboard() {
     const [blocksData, setBlocksData] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
     const navigate = useNavigate()
+    const { getColorsForBlock } = useColorSettings()
 
     useEffect(() => {
         let cancelled = false
@@ -36,15 +28,19 @@ export default function Dashboard() {
                     try {
                         const values = await getMetricValuesByMetricId(metric.id)
                         if (!Array.isArray(values)) {
-                            return { metric, latestValue: null }
+                            return { metric, latestValue: null, allValues: [] }
                         }
                         const sortedValues = [...values].sort((a, b) => {
                             if (a.year !== b.year) return b.year - a.year
                             return b.month - a.month
                         })
-                        return { metric, latestValue: sortedValues[0] || null }
+                        return {
+                            metric,
+                            latestValue: sortedValues[0] || null,
+                            allValues: sortedValues,
+                        }
                     } catch (err) {
-                        return { metric, latestValue: null }
+                        return { metric, latestValue: null, allValues: [] }
                     }
                 })
 
@@ -57,7 +53,6 @@ export default function Dashboard() {
                         )
                         return { block, metrics: blockMetrics }
                     })
-
                     setBlocksData(groupedData)
                     setError(null)
                 }
@@ -70,15 +65,11 @@ export default function Dashboard() {
                     else setError('Не удалось загрузить данные. Проверьте соединение.')
                 }
             } finally {
-                if (!cancelled) {
-                    setLoading(false)
-                }
+                if (!cancelled) setLoading(false)
             }
         }
         load()
-        return () => {
-            cancelled = true
-        }
+        return () => { cancelled = true }
     }, [])
 
     const getCurrentMonthYear = () => {
@@ -100,10 +91,17 @@ export default function Dashboard() {
             </div>
             <div className="dashboard-container">
                 {blocksData.map(({ block, metrics }) => {
-                    const colorClass = getBlockColorClass(block.title)
+                    const { planColor } = getColorsForBlock(block.title)
                     return (
-                        <div key={block.id} className={`block-section ${colorClass}`}>
-                            <div className="block-section__header">
+                        <div
+                            key={block.id}
+                            className="block-section"
+                            style={{ borderColor: planColor }}
+                        >
+                            <div
+                                className="block-section__header"
+                                style={{ backgroundColor: planColor }}
+                            >
                                 <h2 className="block-section__title">{block.title}</h2>
                                 <button
                                     type="button"
@@ -115,7 +113,7 @@ export default function Dashboard() {
                             </div>
                             <div className="block-section__body">
                                 {metrics.length > 0 ? (
-                                    <MetricTable metricsWithValues={metrics} />
+                                    <MetricTable metricsWithValues={metrics} blockTitle={block.title} />
                                 ) : (
                                     <div className="block-placeholder">Нет показателей</div>
                                 )}

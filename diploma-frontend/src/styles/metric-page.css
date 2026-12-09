@@ -197,3 +197,31 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+.metric-chart-wrapper {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.metric-chart-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+}
+
+.metric-chart-controls label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.metric-chart-controls input[type="checkbox"] {
+    cursor: pointer;
+}

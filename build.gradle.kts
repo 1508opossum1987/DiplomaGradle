@@ -35,6 +35,7 @@ dependencies {
     implementation ("org.webjars:webjars-locator-core")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
+    testImplementation("org.springframework.security:spring-security-test")
 }
 tasks.withType<Test> {
     useJUnitPlatform()
