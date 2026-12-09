@@ -21,7 +21,7 @@ function isValidPeriod(y, m) {
     return true
 }
 
-export default function MetricValueForm({ value, metricId, metricType, onClose, onSuccess }) {
+export default function MetricValueForm({ value, metricId, metricType, values, onClose, onSuccess }) {
     const isEdit = !!value
     const isCalculated = metricType === 'CALCULATED'
 
@@ -54,29 +54,45 @@ export default function MetricValueForm({ value, metricId, metricType, onClose, 
                 await axiosInstance.patch(
                     `/metric-value/metric-value-id/${value.id}?year=${value.year}&month=${value.month}&newPlan=${plan || 0}&newFact=${fact || 0}`
                 )
-            } else {
+                onSuccess()
+                return
+            }
+
+            try {
                 await addMetricValue({
                     metricId: Number(metricId),
                     month: Number(month),
                     year: Number(year),
                     plan: plan ? Number(plan) : null,
-                    fact: fact ? Number(fact) : null
+                    fact: fact ? Number(fact) : null,
+                    updatedBy: 'frontend'
                 })
+                onSuccess()
+            } catch (err) {
+                const status = err.response?.status
+                if (status === 409) {
+                    const existing = values.find(v => v.year === Number(year) && v.month === Number(month))
+                    if (existing) {
+                        await axiosInstance.patch(
+                            `/metric-value/metric-value-id/${existing.id}?year=${existing.year}&month=${existing.month}&newPlan=${plan || 0}&newFact=${fact || 0}`
+                        )
+                        onSuccess()
+                        return
+                    }
+                    setError('Значение за этот период уже существует.')
+                } else if (status === 403) {
+                    setError('У вас нет прав на добавление значений.')
+                } else if (status === 400) {
+                    setError('Некорректные данные.')
+                } else {
+                    setError('Ошибка при сохранении.')
+                }
             }
-            onSuccess()
         } catch (err) {
             const status = err.response?.status
-            if (status === 403) {
-                setError(isEdit
-                    ? 'У вас нет прав на редактирование этой метрики.'
-                    : 'У вас нет прав на добавление значений для этой метрики.')
-            } else if (status === 404) {
-                setError('Запись не найдена.')
-            } else if (status === 409 || status === 400) {
-                setError('Значение за этот месяц и год уже существует или данные некорректны.')
-            } else {
-                setError('Ошибка при сохранении. Попробуйте позже.')
-            }
+            if (status === 403) setError('У вас нет прав на это действие.')
+            else if (status === 404) setError('Запись не найдена.')
+            else setError('Ошибка при сохранении. Попробуйте позже.')
         } finally {
             setSubmitting(false)
         }

@@ -7,6 +7,7 @@ import org.example.diplomagradle.datamodel.entity.wagon.Wagon;
 import org.example.diplomagradle.datamodel.entity.wagon.WagonCategory;
 import org.example.diplomagradle.datamodel.repository.MetricValueRepository;
 import org.example.diplomagradle.datamodel.repository.WagonRepository;
+import org.example.diplomagradle.service.audit.AuditLogServiceInterface;
 import org.example.diplomagradle.service.metric.MetricRestrictionValidatorInterface;
 import org.example.diplomagradle.service.metric.MetricServiceInterface;
 import org.example.diplomagradle.service.wagon.InvalidWagonPeriodException;
@@ -25,17 +26,20 @@ public class WagonMetricService implements WagonMetricServiceInterface{
     private final MetricServiceInterface metricServiceInterface;
     private final MetricValueRepository metricValueRepository;
     private final MetricRestrictionValidatorInterface metricRestrictionValidatorInterface;
+    private final AuditLogServiceInterface auditLogService;
 
     private final Random random = new Random();
 
     public WagonMetricService(WagonRepository wagonRepository,
                                MetricServiceInterface metricServiceInterface,
                                MetricValueRepository metricValueRepository,
-                              MetricRestrictionValidatorInterface metricRestrictionValidatorInterface) {
+                              MetricRestrictionValidatorInterface metricRestrictionValidatorInterface,
+                              AuditLogServiceInterface auditLogService) {
         this.wagonRepository = wagonRepository;
         this.metricServiceInterface = metricServiceInterface;
         this.metricValueRepository = metricValueRepository;
         this.metricRestrictionValidatorInterface = metricRestrictionValidatorInterface;
+        this.auditLogService = auditLogService;
     }
 
     //сбор сгенерированных значений и сохранение
@@ -67,6 +71,9 @@ public class WagonMetricService implements WagonMetricServiceInterface{
                 BigDecimal.valueOf(loadingCount).setScale(0, RoundingMode.HALF_UP));
         upsertMetricValue("Выгрузка", year, month,
                 BigDecimal.valueOf(unloadingCount).setScale(0, RoundingMode.HALF_UP));
+
+        auditLogService.logForUser("system", "CALCULATE", "METRIC_VALUE", null,
+                String.format("calculated wagon metrics for %d/%d", year, month));
     }
 
     //вычисление значения простоя местных вагонов

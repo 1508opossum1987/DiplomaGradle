@@ -5,6 +5,7 @@ import org.example.diplomagradle.datamodel.entity.MetricValue;
 import org.example.diplomagradle.datamodel.entity.MetricsType;
 import org.example.diplomagradle.datamodel.repository.MetricRepository;
 import org.example.diplomagradle.datamodel.repository.MetricValueRepository;
+import org.example.diplomagradle.service.audit.AuditLogServiceInterface;
 import org.example.diplomagradle.service.metric.MetricRestrictionValidatorInterface;
 import org.example.diplomagradle.service.wagon.InvalidWagonPeriodException;
 
@@ -24,14 +25,18 @@ public class MetricDataService implements MetricTestDataServiceInterface {
 
     private final MetricRestrictionValidatorInterface metricRestrictionValidatorInterface;
 
+    private final AuditLogServiceInterface auditLogService;
+
     private final Random random = new Random();
 
     public MetricDataService(MetricValueRepository metricValueRepository,
                              MetricRepository metricRepository,
-                             MetricRestrictionValidatorInterface metricRestrictionValidatorInterface) {
+                             MetricRestrictionValidatorInterface metricRestrictionValidatorInterface,
+                             AuditLogServiceInterface auditLogService) {
         this.metricValueRepository = metricValueRepository;
         this.metricRepository = metricRepository;
         this.metricRestrictionValidatorInterface = metricRestrictionValidatorInterface;
+        this.auditLogService = auditLogService;
     }
 
     //помесячная генерация
@@ -59,6 +64,9 @@ public class MetricDataService implements MetricTestDataServiceInterface {
         }
 
         generateMonth(year, month);
+
+        auditLogService.logForUser("system", "GENERATE", "METRIC_VALUE", null,
+                String.format("generated manual metrics for %d/%d", year, month));
     }
 
     //служебный месяц для генерации значений показателя за месяц, без валидации периода
@@ -96,17 +104,20 @@ public class MetricDataService implements MetricTestDataServiceInterface {
         }
     }
 
-    //генерация ручных показателей за период с 2024-01 по 2026-09
+    //генерация ручных показателей за период с 2024-01 по 2026-11
     @Override
     public void generateAllManual() {
         YearMonth start = YearMonth.of(2024, 1);
-        YearMonth end = YearMonth.of(2026, 9);
+        YearMonth end = YearMonth.of(2026, 11);
 
         YearMonth current = start;
         while (!current.isAfter(end)) {
             generateMonth(current.getYear(), current.getMonthValue());
             current = current.plusMonths(1);
         }
+
+        auditLogService.logForUser("system", "GENERATE", "METRIC_VALUE", null,
+                String.format("generated all manual metrics %s..%s", start, end));
     }
 
     //служебный метод по аналогии с расчетными показателями

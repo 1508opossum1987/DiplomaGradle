@@ -4,8 +4,8 @@ import org.example.diplomagradle.datamodel.entity.Block;
 import org.example.diplomagradle.datamodel.entity.Metric;
 import org.example.diplomagradle.datamodel.repository.MetricRepository;
 import org.example.diplomagradle.datamodel.repository.MetricValueRepository;
+import org.example.diplomagradle.service.audit.AuditLogServiceInterface;
 import org.example.diplomagradle.service.block.BlockServiceInterface;
-import org.example.diplomagradle.service.block.EmptyBlocksException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,12 +19,16 @@ public class MetricService implements MetricServiceInterface {
 
     private final BlockServiceInterface blockServiceInterface;
 
+    private final AuditLogServiceInterface auditLogService;
+
     public MetricService(MetricRepository metricRepository,
                          BlockServiceInterface blockServiceInterface,
-                         MetricValueRepository metricValueRepository) {
+                         MetricValueRepository metricValueRepository,
+                         AuditLogServiceInterface auditLogService) {
         this.metricRepository = metricRepository;
         this.blockServiceInterface = blockServiceInterface;
         this.metricValueRepository = metricValueRepository;
+        this.auditLogService = auditLogService;
     }
 
     //добавить показатель
@@ -47,7 +51,11 @@ public class MetricService implements MetricServiceInterface {
         metric.setType(values.type());
         metric.setBlock(block);
 
-        metricRepository.save(metric);
+        Metric savedMetric = metricRepository.save(metric);
+
+        auditLogService.log("CREATE", "METRIC", savedMetric.getId(),
+                String.format("name=%s, unit=%s, type=%s, blockId=%d",
+                        savedMetric.getMetricName(), savedMetric.getUnit(), savedMetric.getType(), block.getId()));
     }
 
     //получить все показатели
@@ -88,6 +96,9 @@ public class MetricService implements MetricServiceInterface {
             throw new MetricHasMetricValuesException(id);
         }
         metricRepository.delete(metric);
+
+        auditLogService.log("DELETE", "METRIC", id,
+                String.format("deleted metric name=%s", metric.getMetricName()));
     }
 
     //удалить все показатели
@@ -100,6 +111,8 @@ public class MetricService implements MetricServiceInterface {
             throw new MetricHasMetricValuesException();
         }
         metricRepository.deleteAll();
+
+        auditLogService.log("DELETE", "METRIC", null, "deleted all metrics");
     }
 
     //изменить название показателя с поиском по названию
@@ -125,6 +138,9 @@ public class MetricService implements MetricServiceInterface {
 
         metric.setMetricName(newName);
         metricRepository.save(metric);
+
+        auditLogService.log("UPDATE", "METRIC", metric.getId(),
+                String.format("name: %s → %s", oldName, newName));
     }
 
     //изменить название показателя с поиском по id
@@ -143,8 +159,13 @@ public class MetricService implements MetricServiceInterface {
             throw new DuplicateNameMetricException(newName);
         }
 
+        String oldName = metric.getMetricName();
+
         metric.setMetricName(newName);
         metricRepository.save(metric);
+
+        auditLogService.log("UPDATE", "METRIC", metric.getId(),
+                String.format("name: %s → %s", oldName, newName));
     }
 
     //изменить единицы измерения показателя с поиском по названию
@@ -160,8 +181,13 @@ public class MetricService implements MetricServiceInterface {
 
         Metric metric = getMetricByName(name);
 
+        String oldUnit = metric.getUnit();
+
         metric.setUnit(newUnit);
         metricRepository.save(metric);
+
+        auditLogService.log("UPDATE", "METRIC", metric.getId(),
+                String.format("unit: %s → %s", oldUnit, newUnit));
     }
 
     //изменить тип показателя с поиском по id
@@ -173,8 +199,13 @@ public class MetricService implements MetricServiceInterface {
 
         Metric metric = getMetricById(id);
 
+        String oldUnit = metric.getUnit();
+
         metric.setUnit(newUnit);
         metricRepository.save(metric);
+
+        auditLogService.log("UPDATE", "METRIC", metric.getId(),
+                String.format("unit: %s → %s", oldUnit, newUnit));
     }
 
     //получить показатели по названию блока показателей Block
@@ -196,9 +227,16 @@ public class MetricService implements MetricServiceInterface {
         }
         Metric metric = metricRepository.findById(id)
                 .orElseThrow(() -> new InvalidIdMetricException(id));
+
+        BigDecimal oldMin = metric.getMinValue();
+        BigDecimal oldMax = metric.getMaxValue();
+
         metric.setMinValue(minValue);
         metric.setMaxValue(maxValue);
         metricRepository.save(metric);
+
+        auditLogService.log("UPDATE", "METRIC", metric.getId(),
+                String.format("min: %s → %s, max: %s → %s", oldMin, minValue, oldMax, maxValue));
     }
 
 }

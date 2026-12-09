@@ -29,6 +29,14 @@ export default function Layout({ children }) {
                     {user && (
                         <div className="user-info">
                             <span>{user.name} ({user.role})</span>
+                            {user.role === 'ADMIN' && (
+                                <button
+                                    onClick={() => navigate('/admin')}
+                                    className="logout-btn"
+                                >
+                                    Админка
+                                </button>
+                            )}
                             <button onClick={handleLogout} className="logout-btn">
                                 Выйти
                             </button>
@@ -37,13 +45,15 @@ export default function Layout({ children }) {
                 </div>
             </header>
 
-            <main className="main-content app-container">
-                {children}
+            <main className="main-content">
+                <div className="app-container page-content">
+                    {children}
+                </div>
             </main>
 
             <footer className="site-footer">
                 <div className="app-container footer-content">
-                    <span>Developed by A.Krokhmal © 2026</span>
+                    <span>Developed by A.Krokhmall © 2026</span>
                 </div>
             </footer>
         </div>

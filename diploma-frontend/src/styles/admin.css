@@ -1,0 +1,96 @@
+.admin-page {
+    padding: 20px 0;
+}
+
+.admin-page h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 30px;
+}
+
+.admin-panels {
+    display: flex;
+    gap: 20px;
+}
+
+.admin-panel {
+    flex: 1;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.admin-panel h3 {
+    margin-top: 0;
+    font-size: 1.2rem;
+}
+
+.admin-panel p {
+    color: #6c757d;
+    margin-bottom: 20px;
+}
+
+.btn-admin {
+    background: #0d6efd;
+    border: none;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.btn-admin:hover {
+    background: #0b5ed7;
+}
+
+.admin-toolbar {
+    margin-bottom: 20px;
+}
+
+.btn-admin--warning {
+    background: #fd7e14;
+    color: #fff;
+}
+.btn-admin--warning:hover {
+    background: #e96b02;
+}
+
+.btn-delete:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+.status-badge--active {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+.status-badge--blocked {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.admin-form {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+.admin-form input {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    flex: 1;
+    max-width: 400px;
+}

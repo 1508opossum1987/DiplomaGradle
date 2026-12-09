@@ -4,6 +4,7 @@ import org.example.diplomagradle.datamodel.entity.Metric;
 import org.example.diplomagradle.datamodel.entity.MetricValue;
 import org.example.diplomagradle.datamodel.repository.MetricValueRepository;
 import org.example.diplomagradle.security.AccessCheckerInterface;
+import org.example.diplomagradle.service.audit.AuditLogServiceInterface;
 import org.example.diplomagradle.service.metric.InvalidMetricNameException;
 import org.example.diplomagradle.service.metric.MetricRestrictionValidatorInterface;
 import org.example.diplomagradle.service.metric.MetricServiceInterface;
@@ -17,6 +18,7 @@ import org.springframework.security.access.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.List;
 
+//обработка задач значений показателей
 @Transactional
 public class MetricValueService implements MetricValueServiceInterface{
     private final MetricValueRepository metricValueRepository;
@@ -29,16 +31,20 @@ public class MetricValueService implements MetricValueServiceInterface{
 
     private final AccessCheckerInterface accessCheckerInterface;
 
+    private final AuditLogServiceInterface auditLogService;
+
     public MetricValueService (MetricValueRepository metricValueRepository,
                                MetricServiceInterface metricServiceInterface,
                                MetricRestrictionValidatorInterface metricRestrictionValidator,
                                CurrentUserProvider currentUserProvider,
-                               AccessCheckerInterface accessCheckerInterface) {
+                               AccessCheckerInterface accessCheckerInterface,
+                               AuditLogServiceInterface auditLogService) {
         this.metricValueRepository = metricValueRepository;
         this.metricServiceInterface = metricServiceInterface;
         this.metricRestrictionValidator = metricRestrictionValidator;
         this.currentUserProvider = currentUserProvider;
         this.accessCheckerInterface = accessCheckerInterface;
+        this.auditLogService = auditLogService;
     }
 
     //добавить запись всех значений показателя по id Metric
@@ -65,6 +71,10 @@ public class MetricValueService implements MetricValueServiceInterface{
         metricValue.setUpdatedBy(currentUserProvider.getCurrentUserName());
 
         metricValueRepository.save(metricValue);
+
+        auditLogService.log("CREATE", "METRIC_VALUE", metricValue.getId(),
+                String.format("metricId=%d, period=%d/%d, plan=%s, fact=%s",
+                        metric.getId(), values.month(), values.year(), values.plan(), values.fact()));
     }
 
     //получить все записи значений показателей
@@ -112,6 +122,8 @@ public class MetricValueService implements MetricValueServiceInterface{
             throw new EmptyMetricValuesException(idMetric);
         } else
             metricValueRepository.deleteByMetricId(idMetric);
+
+        auditLogService.log("DELETE", "METRIC_VALUE", idMetric, "deleted all values for metric");
     }
 
     //удалить все значения показателя по name самого показателя Metric
@@ -123,6 +135,9 @@ public class MetricValueService implements MetricValueServiceInterface{
             throw new EmptyMetricValuesException(metricName);
         } else
             metricValueRepository.deleteByMetricId(metric.getId());
+
+        auditLogService.log("DELETE", "METRIC_VALUE", metric.getId(),
+                String.format("deleted all values for metric name=%s", metricName));
     }
 
     //обновление всех значений показателя с поиском по названию показателя, году и месяцу
@@ -156,6 +171,9 @@ public class MetricValueService implements MetricValueServiceInterface{
                 .findByMetricIdAndMonthAndYear(metric.getId(), month, year)
                 .orElseGet(MetricValue::new);
 
+        BigDecimal oldPlan = metricValue.getPlan();
+        BigDecimal oldFact = metricValue.getFact();
+
         metricValue.setMetric(metric);
         metricValue.setMonth(month);
         metricValue.setYear(year);
@@ -165,6 +183,10 @@ public class MetricValueService implements MetricValueServiceInterface{
         metricValue.setUpdatedAt(LocalDateTime.now());
 
         metricValueRepository.save(metricValue);
+
+        auditLogService.log("UPDATE", "METRIC_VALUE", metricValue.getId(),
+                String.format("metricName=%s, period=%d/%d, plan: %s → %s, fact: %s → %s",
+                        metricName, month, year, oldPlan, newPlan, oldFact, newFact));
     }
 
     //обновление всех значений показателя с поиском по id записи, году и месяцу
@@ -198,6 +220,9 @@ public class MetricValueService implements MetricValueServiceInterface{
                     }
                 });
 
+        BigDecimal oldPlan = metricValue.getPlan();
+        BigDecimal oldFact = metricValue.getFact();
+
         metricValue.setMonth(month);
         metricValue.setYear(year);
         metricValue.setPlan(newPlan);
@@ -206,6 +231,9 @@ public class MetricValueService implements MetricValueServiceInterface{
         metricValue.setUpdatedAt(LocalDateTime.now());
 
         metricValueRepository.save(metricValue);
+
+        auditLogService.log("UPDATE", "METRIC_VALUE", metricValueId,
+                String.format("plan: %s → %s, fact: %s → %s", oldPlan, newPlan, oldFact, newFact));
     }
 
     //обновление планового значения показателя с поиском по названию показателя, году и месяцу
@@ -238,11 +266,17 @@ public class MetricValueService implements MetricValueServiceInterface{
 
         metricRestrictionValidator.validate(metric, newPlan, null);
 
+        BigDecimal oldPlan = metricValue.getPlan();
+
         metricValue.setPlan(newPlan);
         metricValue.setUpdatedAt(LocalDateTime.now());
         metricValue.setUpdatedBy(currentUserProvider.getCurrentUserName());
 
         metricValueRepository.save(metricValue);
+
+        auditLogService.log("UPDATE", "METRIC_VALUE", metricValue.getId(),
+                String.format("metricName=%s, period=%d/%d, plan: %s → %s",
+                        metricName, month, year, oldPlan, newPlan));
     }
 
     //обновление фактического значения показателя с поиском по названию показателя, году и месяцу
@@ -275,11 +309,17 @@ public class MetricValueService implements MetricValueServiceInterface{
 
         metricRestrictionValidator.validate(metric, null, newFact);
 
+        BigDecimal oldFact = metricValue.getFact();
+
         metricValue.setFact(newFact);
         metricValue.setUpdatedAt(LocalDateTime.now());
         metricValue.setUpdatedBy(currentUserProvider.getCurrentUserName());
 
         metricValueRepository.save(metricValue);
+
+        auditLogService.log("UPDATE", "METRIC_VALUE", metricValue.getId(),
+                String.format("metricName=%s, period=%d/%d, fact: %s → %s",
+                        metricName, month, year, oldFact, newFact));
     }
 
     //обновление планового и фактического значения показателя с поиском по id записи, году и месяцу
@@ -312,12 +352,18 @@ public class MetricValueService implements MetricValueServiceInterface{
 
         metricRestrictionValidator.validate(metricValue.getMetric(), newPlan, newFact);
 
+        BigDecimal oldPlan = metricValue.getPlan();
+        BigDecimal oldFact = metricValue.getFact();
+
         metricValue.setPlan(newPlan);
         metricValue.setFact(newFact);
         metricValue.setUpdatedAt(LocalDateTime.now());
         metricValue.setUpdatedBy(currentUserProvider.getCurrentUserName());
 
         metricValueRepository.save(metricValue);
+
+        auditLogService.log("UPDATE", "METRIC_VALUE", metricValueId,
+                String.format("plan: %s → %s, fact: %s → %s", oldPlan, newPlan, oldFact, newFact));
     }
 
 //    //метод для проверки вхождения плановых и фактических значений показателя в допустимые
@@ -346,6 +392,7 @@ public class MetricValueService implements MetricValueServiceInterface{
 //    }
 
     //удалить одно значение метрики по id
+    @Override
     public void deleteMetricValueById(Long valueId) {
         if (valueId == null || valueId <= 0) {
             throw new InvalidIdMetricValueException(valueId);
@@ -353,6 +400,10 @@ public class MetricValueService implements MetricValueServiceInterface{
         MetricValue value = metricValueRepository.findById(valueId)
                 .orElseThrow(() -> new InvalidIdMetricValueException(valueId));
         metricValueRepository.delete(value);
+
+        auditLogService.log("DELETE", "METRIC_VALUE", valueId,
+                String.format("deleted metric value: metricId=%d, period=%d/%d",
+                        value.getMetric().getId(), value.getMonth(), value.getYear()));
     }
 
 }

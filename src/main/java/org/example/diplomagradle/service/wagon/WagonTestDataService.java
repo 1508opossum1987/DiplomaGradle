@@ -5,6 +5,7 @@ import org.example.diplomagradle.datamodel.entity.wagon.Wagon;
 import org.example.diplomagradle.datamodel.entity.wagon.WagonCategory;
 import org.example.diplomagradle.datamodel.entity.wagon.WagonOperationType;
 import org.example.diplomagradle.datamodel.repository.WagonRepository;
+import org.example.diplomagradle.service.audit.AuditLogServiceInterface;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.LocalDate;
@@ -18,12 +19,16 @@ public class WagonTestDataService implements WagonTestDataServiceInterface{
 
     private final JdbcTemplate jdbcTemplate;
 
+    private final AuditLogServiceInterface auditLogService;
+
     private final Random random = new Random();
 
     public WagonTestDataService (WagonRepository wagonRepository,
-                                 JdbcTemplate jdbcTemplate){
+                                 JdbcTemplate jdbcTemplate,
+                                 AuditLogServiceInterface auditLogService){
         this.wagonRepository = wagonRepository;
         this.jdbcTemplate = jdbcTemplate;
+        this.auditLogService = auditLogService;
     }
 
     //генерация за разрешенный месяц (текущий до вчера или предыдущий)
@@ -66,13 +71,16 @@ public class WagonTestDataService implements WagonTestDataServiceInterface{
         if (!batch.isEmpty()) {
             flushBatch(batch);
         }
+
+        auditLogService.logForUser("system", "GENERATE", "WAGON", null,
+                String.format("generated wagons for %d/%d", year, month));
     }
 
-    //генерация истории 2024-01 по 2026-09
+    //генерация истории 2024-01 по 2026-11
     @Override
     public void generateHistory() {
         YearMonth start = YearMonth.of(2024, 1);
-        YearMonth end = YearMonth.of(2026, 9);
+        YearMonth end = YearMonth.of(2026, 11);
 
         YearMonth current = start;
         while (!current.isAfter(end)) {
@@ -97,6 +105,9 @@ public class WagonTestDataService implements WagonTestDataServiceInterface{
 
             current = current.plusMonths(1);
         }
+
+        auditLogService.logForUser("system", "GENERATE", "WAGON", null,
+                String.format("generated wagon history %s..%s", start, end));
     }
 
     //создание частей БД на все месяцы отправления и сохранение в БД
@@ -166,7 +177,7 @@ public class WagonTestDataService implements WagonTestDataServiceInterface{
         return wagon;
     }
 
-    //внутренний метод дял проверки создания части БД на нужный месяц
+    //внутренний метод для проверки создания части БД на нужный месяц
     //аналог метода в WagonService
     private void ensurePartition(YearMonth yearMonth) {
         String partitionName = String.format("t_wagon_%04d_%02d",

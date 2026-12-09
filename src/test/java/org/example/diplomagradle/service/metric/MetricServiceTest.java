@@ -5,6 +5,7 @@ import org.example.diplomagradle.datamodel.entity.Metric;
 import org.example.diplomagradle.datamodel.entity.MetricsType;
 import org.example.diplomagradle.datamodel.repository.MetricRepository;
 import org.example.diplomagradle.datamodel.repository.MetricValueRepository;
+import org.example.diplomagradle.service.audit.AuditLogServiceInterface;
 import org.example.diplomagradle.service.block.BlockServiceInterface;
 import org.example.diplomagradle.service.block.InvalidIdBlockException;
 import org.junit.jupiter.api.AfterEach;
@@ -24,6 +25,7 @@ public class MetricServiceTest {
     private BlockServiceInterface blockServiceInterfaceMock;
     private MetricValueRepository metricValueRepositoryMock;
     private MetricService metricServiceMock;
+    private AuditLogServiceInterface auditLogServiceMock;
 
     @BeforeEach
     void setUp() {
@@ -54,7 +56,16 @@ public class MetricServiceTest {
             throw new UnsupportedOperationException(invocationError);
         });
 
-        metricServiceMock = new MetricService(metricRepositoryMock, blockServiceInterfaceMock, metricValueRepositoryMock);
+        auditLogServiceMock = Mockito.mock(AuditLogServiceInterface.class, invocation -> {
+            String invocationError = String.format(
+                    "method: %s, arguments: %s",
+                    invocation.getMethod().getName(),
+                    Arrays.toString(invocation.getArguments())
+            );
+            throw new UnsupportedOperationException(invocationError);
+        });
+
+        metricServiceMock = new MetricService(metricRepositoryMock, blockServiceInterfaceMock, metricValueRepositoryMock, auditLogServiceMock);
     }
 
     //удачное добавление метрик
@@ -68,10 +79,23 @@ public class MetricServiceTest {
         Mockito.doReturn(block)
                 .when(blockServiceInterfaceMock)
                 .getBlockById(1L);
-        Mockito.doReturn(new Metric())
+
+        Metric savedMetric = new Metric();
+        savedMetric.setId(100L);
+        savedMetric.setMetricName("Травматизм");
+        savedMetric.setUnit("случай");
+        savedMetric.setType(MetricsType.MANUAL);
+        savedMetric.setBlock(block);
+
+        Mockito.doReturn(savedMetric)
                 .when(metricRepositoryMock)
                 .save(Mockito.any(Metric.class));
+        Mockito.doNothing()
+                .when(auditLogServiceMock)
+                .log(Mockito.anyString(), Mockito.anyString(), Mockito.any(), Mockito.anyString());
+
         metricServiceMock.addMetric(values);
+
         ArgumentCaptor<Metric> captor = ArgumentCaptor.forClass(Metric.class);
         Mockito.verify(metricRepositoryMock).save(captor.capture());
         Metric saved = captor.getValue();
@@ -79,6 +103,13 @@ public class MetricServiceTest {
         assertEquals("случай", saved.getUnit());
         assertEquals(MetricsType.MANUAL, saved.getType());
         assertSame(block, saved.getBlock());
+
+        Mockito.verify(auditLogServiceMock).log(
+                Mockito.eq("CREATE"),
+                Mockito.eq("METRIC"),
+                Mockito.eq(100L),
+                Mockito.anyString()
+        );
     }
 
     //попытка передачи значений null

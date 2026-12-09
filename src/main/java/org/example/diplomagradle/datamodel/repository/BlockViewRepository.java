@@ -9,4 +9,5 @@ import java.util.List;
 public interface BlockViewRepository extends JpaRepository<BlockView, Long> {
     boolean existsByRole_IdAndBlock_Id(Long roleId, Long blockId);
     List<BlockView> findByRoleId(Long roleId);
+    void deleteByBlockId(Long blockId);
 }

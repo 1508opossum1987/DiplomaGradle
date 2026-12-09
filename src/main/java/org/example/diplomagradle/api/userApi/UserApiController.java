@@ -1,9 +1,7 @@
 package org.example.diplomagradle.api.userApi;
 
 import org.example.diplomagradle.api.messages.StringMessage;
-import org.example.diplomagradle.datamodel.entity.users.Role;
 import org.example.diplomagradle.datamodel.entity.users.User;
-import org.example.diplomagradle.service.role.RoleServiceInterface;
 import org.example.diplomagradle.service.user.CurrentUserProvider;
 import org.example.diplomagradle.service.user.RegisterUserValues;
 import org.example.diplomagradle.service.user.UserServiceInterface;

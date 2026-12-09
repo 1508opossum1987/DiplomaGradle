@@ -22,6 +22,7 @@ public class SecurityConfigurationApi {
                 .authorizeHttpRequests(r ->
                         r.requestMatchers(HttpMethod.POST, "/api/user/register").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/user/me").authenticated()
+                                .requestMatchers("/api/audit", "/api/audit/**").hasRole("ADMIN")
                                 .requestMatchers("/api/user", "/api/user/**").hasRole("ADMIN")
                                 .requestMatchers(("/api/role/**")).hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.GET, "/api/block", "/api/block/**").authenticated()

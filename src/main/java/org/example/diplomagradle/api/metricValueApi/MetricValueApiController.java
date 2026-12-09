@@ -127,4 +127,12 @@ public class MetricValueApiController {
         metricValueServiceInterface.patchPlanFactByMetricValueIdMonthYear(metricValueId, year, month, newPlan, newFact);
         return (new StringMessage("Success"));
     }
+
+    //удаление конкретного одного значения метрики
+    @DeleteMapping("/{valueId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public StringMessage deleteMetricValueByIdApi(@PathVariable Long valueId) {
+        metricValueServiceInterface.deleteMetricValueById(valueId);
+        return new StringMessage("Success");
+    }
 }

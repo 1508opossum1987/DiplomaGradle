@@ -55,4 +55,5 @@ public interface MetricValueServiceInterface {
 
     //удалить ОДНО значение метрики по id
     public void deleteMetricValueById(Long valueId);
+
 }

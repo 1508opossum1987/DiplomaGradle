@@ -12,6 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -100,6 +101,15 @@ public class MetricApiController {
     @PatchMapping("/unit/by-id/{id}")
     public StringMessage patchMetricUnitByIdApi (@PathVariable Long id, @RequestParam String newUnit) {
         metricServiceInterface.patchMetricUnitById(id, newUnit);
+        return (new StringMessage("Success"));
+    }
+
+    //изменение границ показателя
+    @PatchMapping("/min-max/by-id/{id}")
+    public StringMessage patchMetricMinMaxByIdApi(@PathVariable Long id,
+                                                  @RequestParam(required = false) BigDecimal minValue,
+                                                  @RequestParam(required = false) BigDecimal maxValue) {
+        metricServiceInterface.patchMetricMinMaxById(id, minValue, maxValue);
         return (new StringMessage("Success"));
     }
 }

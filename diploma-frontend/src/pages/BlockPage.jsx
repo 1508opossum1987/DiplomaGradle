@@ -3,9 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getBlockById } from '../api/blocksApi'
 import { getAllMetrics } from '../api/metricsApi'
 import { getMetricValuesByMetricId } from '../api/metricValuesApi'
-import { generateWagonsForMonth, calculateMetricsForMonth } from '../api/wagonApi'
-import { useAuth } from '../context/AuthContext'
-import { generateManualMetricsForMonth } from '../api/metricsApi.js'
 import '../styles/block-page.css'
 
 function getBlockColorClass(title) {
@@ -21,22 +18,15 @@ function getBlockColorClass(title) {
 export default function BlockPage() {
     const { id } = useParams()
     const navigate = useNavigate()
-    const { user } = useAuth()
-    const isAdmin = user?.role === 'ADMIN'
 
     const [block, setBlock] = useState(null)
     const [metricsData, setMetricsData] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
 
-    const [generating, setGenerating] = useState(false)
-    const [actionMessage, setActionMessage] = useState(null)
-
     const currentDate = new Date()
     const [selectedYear, setSelectedYear] = useState(currentDate.getFullYear())
     const [selectedMonth, setSelectedMonth] = useState(currentDate.getMonth() + 1)
-
-    const [generatingManual, setGeneratingManual] = useState(false)
 
     const loadData = async () => {
         setLoading(true)
@@ -73,62 +63,12 @@ export default function BlockPage() {
         return () => { cancelled = true }
     }, [id])
 
-    const handleGenerateWagons = async () => {
-        setGenerating(true)
-        setActionMessage(null)
-        try {
-            await generateWagonsForMonth(selectedYear, selectedMonth)
-            setActionMessage({ type: 'success', text: 'Вагоны сгенерированы.' })
-        } catch (err) {
-            const status = err.response?.status
-            if (status === 403) setActionMessage({ type: 'error', text: 'Нет прав (только для ADMIN).' })
-            else if (status === 400) setActionMessage({ type: 'error', text: 'Период недопустим (только текущий или предыдущий месяц).' })
-            else setActionMessage({ type: 'error', text: 'Ошибка генерации.' })
-        } finally {
-            setGenerating(false)
-        }
-    }
-
-    const handleCalculateMetrics = async () => {
-        setGenerating(true)
-        setActionMessage(null)
-        try {
-            await calculateMetricsForMonth(selectedYear, selectedMonth)
-            setActionMessage({ type: 'success', text: 'Показатели пересчитаны.' })
-            await loadData()
-        } catch (err) {
-            const status = err.response?.status
-            if (status === 403) setActionMessage({ type: 'error', text: 'Нет прав (только для ADMIN).' })
-            else setActionMessage({ type: 'error', text: 'Ошибка пересчёта.' })
-        } finally {
-            setGenerating(false)
-        }
-    }
-
-    const handleGenerateManualMetrics = async () => {
-        setGeneratingManual(true)
-        setActionMessage(null)
-        try {
-            await generateManualMetricsForMonth(selectedYear, selectedMonth)
-            setActionMessage({ type: 'success', text: 'Ручные показатели сгенерированы.' })
-            await loadData()
-        } catch (err) {
-            const status = err.response?.status
-            if (status === 403) setActionMessage({ type: 'error', text: 'Нет прав (только для ADMIN).' })
-            else if (status === 400) setActionMessage({ type: 'error', text: 'Период недопустим (только текущий или предыдущий месяц).' })
-            else setActionMessage({ type: 'error', text: 'Ошибка генерации ручных показателей.' })
-        } finally {
-            setGeneratingManual(false)
-        }
-    }
-
     if (loading) return <div className="block-page-status">Загрузка данных...</div>
     if (error) return <div className="block-page-status block-page-status--error">{error}</div>
     if (!block) return <div className="block-page-status">Блок не найден</div>
 
     const colorClass = getBlockColorClass(block.title)
 
-    const years = Array.from({ length: 10 }, (_, i) => currentDate.getFullYear() - i)
     const months = [
         { value: 1, label: 'Январь' }, { value: 2, label: 'Февраль' },
         { value: 3, label: 'Март' }, { value: 4, label: 'Апрель' },
@@ -140,9 +80,10 @@ export default function BlockPage() {
 
     return (
         <div className="block-page">
-            <button className="block-page__back-btn" onClick={() => navigate('/')}>
-                ← На главную
-            </button>
+            <div className="page-nav">
+                <button className="page-nav__back" onClick={() => navigate(-1)}>← Назад</button>
+                <button className="page-nav__home" onClick={() => navigate('/')}>На главную</button>
+            </div>
 
             <div className={`block-section ${colorClass}`} style={{ marginBottom: '30px' }}>
                 <div className="block-section__header">
@@ -171,42 +112,7 @@ export default function BlockPage() {
                         ))}
                     </select>
                 </div>
-
-                {isAdmin && (
-                    <div className="block-page__admin-actions">
-                        <button
-                            type="button"
-                            className="btn-generate"
-                            onClick={handleGenerateWagons}
-                            disabled={generating}
-                        >
-                            {generating ? '...' : 'Сгенерировать вагоны'}
-                        </button>
-                        <button
-                            type="button"
-                            className="btn-calculate"
-                            onClick={handleCalculateMetrics}
-                            disabled={generating}
-                        >
-                            {generating ? '...' : 'Пересчитать показатели'}
-                        </button>
-                        <button
-                            type="button"
-                            className="btn-generate-manual"
-                            onClick={handleGenerateManualMetrics}
-                            disabled={generating || generatingManual}
-                        >
-                            {generatingManual ? '...' : 'Сгенерировать ручные'}
-                        </button>
-                    </div>
-                )}
             </div>
-
-            {actionMessage && (
-                <div className={`action-message action-message--${actionMessage.type}`}>
-                    {actionMessage.text}
-                </div>
-            )}
 
             <div className="block-page__table-wrapper">
                 <table className="block-metrics-table">

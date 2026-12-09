@@ -1,12 +1,17 @@
 package org.example.diplomagradle.service.metricValue;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.example.diplomagradle.service.metric.InvalidIdMetricException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public record MetricValueValues(Long metricId, Integer month, Integer year,
-                                BigDecimal plan, BigDecimal fact, String updatedBy) {
+public record MetricValueValues(@JsonProperty("metricId") Long metricId, @JsonProperty("month") Integer month,
+                                @JsonProperty("year") Integer year, @JsonProperty("plan") BigDecimal plan,
+                                @JsonProperty("fact") BigDecimal fact, @JsonProperty("updatedBy") String updatedBy) {
+
+    @JsonCreator
     public MetricValueValues {
         if (metricId == null) {
             throw new InvalidIdMetricException(null);

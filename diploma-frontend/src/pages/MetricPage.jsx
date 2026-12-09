@@ -8,6 +8,7 @@ import '../styles/metric-page.css'
 export default function MetricPage() {
     const { id } = useParams()
     const navigate = useNavigate()
+
     const [metric, setMetric] = useState(null)
     const [values, setValues] = useState([])
     const [loading, setLoading] = useState(true)
@@ -44,11 +45,6 @@ export default function MetricPage() {
         return () => { cancelled = true }
     }, [id])
 
-    const handleOpenCreate = () => {
-        setEditingValue(null)
-        setIsModalOpen(true)
-    }
-
     const handleOpenEdit = (val) => {
         setEditingValue(val)
         setIsModalOpen(true)
@@ -70,17 +66,13 @@ export default function MetricPage() {
 
     return (
         <div className="metric-page">
-            <div className="metric-page__header">
-                <h1 className="metric-page__title">{metric.metricName} ({metric.unit})</h1>
-                <button className="metric-page__back-btn" onClick={() => navigate(-1)}>
-                    Назад
-                </button>
+            <div className="page-nav">
+                <button className="page-nav__back" onClick={() => navigate(-1)}>← Назад</button>
+                <button className="page-nav__home" onClick={() => navigate('/')}>На главную</button>
             </div>
 
-            <div className="metric-page__toolbar">
-                <button className="btn-add" onClick={handleOpenCreate}>
-                    Добавить значение
-                </button>
+            <div className="metric-page__header">
+                <h1 className="metric-page__title">{metric.metricName} ({metric.unit})</h1>
             </div>
 
             <div className="metric-page__table-wrapper">
@@ -89,8 +81,8 @@ export default function MetricPage() {
                     <tr>
                         <th>Год</th>
                         <th>Месяц</th>
-                        <th>План</th>
-                        <th>Факт</th>
+                        <th className="num-cell">План</th>
+                        <th className="num-cell">Факт</th>
                         <th>Кто изменил</th>
                         <th>Когда</th>
                         <th></th>
@@ -125,11 +117,12 @@ export default function MetricPage() {
                 </table>
             </div>
 
-            {isModalOpen && (
+            {isModalOpen && editingValue && (
                 <MetricValueForm
                     value={editingValue}
                     metricId={id}
                     metricType={metric.type}
+                    values={values}
                     onClose={handleCloseModal}
                     onSuccess={handleSuccess}
                 />

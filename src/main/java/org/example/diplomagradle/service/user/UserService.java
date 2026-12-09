@@ -3,6 +3,7 @@ package org.example.diplomagradle.service.user;
 import org.example.diplomagradle.datamodel.entity.users.Role;
 import org.example.diplomagradle.datamodel.entity.users.User;
 import org.example.diplomagradle.datamodel.repository.UserRepository;
+import org.example.diplomagradle.service.audit.AuditLogServiceInterface;
 import org.example.diplomagradle.service.role.RoleServiceInterface;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -17,11 +18,15 @@ public class UserService implements UserServiceInterface {
 
     private final RoleServiceInterface roleServiceInterface;
 
+    private final AuditLogServiceInterface auditLogService;
+
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-                       RoleServiceInterface roleServiceInterface) {
+                       RoleServiceInterface roleServiceInterface,
+                       AuditLogServiceInterface auditLogService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.roleServiceInterface = roleServiceInterface;
+        this.auditLogService = auditLogService;
     }
 
     //получить всех пользователей
@@ -74,14 +79,24 @@ public class UserService implements UserServiceInterface {
         user.setName(values.name());
         user.setEmail(values.email());
 
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        auditLogService.log("CREATE", "USER", savedUser.getId(),
+                String.format("username=%s, role=%s, enabled=%s",
+                        savedUser.getUsername(),
+                        savedUser.getRole() != null ? savedUser.getRole().getName() : "null",
+                        savedUser.getEnabled()));
     }
 
     //удалить юзера по юзернейму
     @Override
     public void deleteUserByUsername(String username) {
         User user = getUserByUsername(username);
+        Long userId = user.getId();
         userRepository.delete(user);
+
+        auditLogService.log("DELETE", "USER", userId,
+                String.format("deleted user username=%s", username));
     }
 
     //забанить-разбанить юзера
@@ -89,8 +104,13 @@ public class UserService implements UserServiceInterface {
     public void changeEnabledUserByUsername(String username) {
         User user = getUserByUsername(username);
 
+        Boolean oldEnabled = user.getEnabled();
+
         user.setEnabled(!user.getEnabled());
         userRepository.save(user);
+
+        auditLogService.log("UPDATE", "USER", user.getId(),
+                String.format("username=%s, enabled: %s → %s", username, oldEnabled, user.getEnabled()));
     }
 
     //изменить данные существующего юзера
@@ -123,6 +143,14 @@ public class UserService implements UserServiceInterface {
         user.setEmail(values.email());
 
         userRepository.save(user);
+
+        auditLogService.log("UPDATE", "USER", user.getId(),
+                String.format("username=%s, role=%s, enabled=%s, name=%s, email=%s",
+                        user.getUsername(),
+                        user.getRole() != null ? user.getRole().getName() : "null",
+                        user.getEnabled(),
+                        user.getName(),
+                        user.getEmail()));
     }
 
     //регистрация нового пользователя
@@ -149,6 +177,11 @@ public class UserService implements UserServiceInterface {
         user.setEmail(values.email());
         user.setRole(userRole);
 
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        auditLogService.log("REGISTER", "USER", savedUser.getId(),
+                String.format("username=%s, role=USER, email=%s",
+                        savedUser.getUsername(),
+                        savedUser.getEmail()));
     }
 }

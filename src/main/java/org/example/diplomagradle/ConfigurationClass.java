@@ -3,6 +3,8 @@ package org.example.diplomagradle;
 import org.example.diplomagradle.datamodel.repository.*;
 import org.example.diplomagradle.security.AccessChecker;
 import org.example.diplomagradle.security.AccessCheckerInterface;
+import org.example.diplomagradle.service.audit.AuditLogService;
+import org.example.diplomagradle.service.audit.AuditLogServiceInterface;
 import org.example.diplomagradle.service.block.BlockService;
 import org.example.diplomagradle.service.block.BlockServiceInterface;
 import org.example.diplomagradle.service.metric.MetricRestrictionValidator;
@@ -41,15 +43,19 @@ import org.example.diplomagradle.service.user.detail.DbUserDetailService;
 public class ConfigurationClass {
     @Bean
     public BlockServiceInterface blockService(BlockRepository blockRepository,
-                                              MetricRepository metricRepository) {
-        return new BlockService(blockRepository, metricRepository);
+                                              MetricRepository metricRepository,
+                                              BlockViewRepository blockViewRepository,
+                                              RoleRepository roleRepository,
+                                              AuditLogServiceInterface auditLogService) {
+        return new BlockService(blockRepository, metricRepository, blockViewRepository, roleRepository, auditLogService);
     }
 
     @Bean
     public MetricServiceInterface metricService(MetricRepository metricRepository,
                                                 BlockServiceInterface blockServiceInterface,
-                                                MetricValueRepository metricValueRepository) {
-        return new MetricService(metricRepository, blockServiceInterface, metricValueRepository);
+                                                MetricValueRepository metricValueRepository,
+                                                AuditLogServiceInterface auditLogService) {
+        return new MetricService(metricRepository, blockServiceInterface, metricValueRepository, auditLogService);
     }
 
     @Bean
@@ -57,9 +63,10 @@ public class ConfigurationClass {
                                                           MetricServiceInterface metricServiceInterface,
                                                           MetricRestrictionValidatorInterface metricRestrictionValidatorInterface,
                                                           CurrentUserProvider currentUserProvider,
-                                                          AccessCheckerInterface accessCheckerInterface) {
+                                                          AccessCheckerInterface accessCheckerInterface,
+                                                          AuditLogServiceInterface auditLogService) {
         return new MetricValueService(metricValueRepository, metricServiceInterface,
-                metricRestrictionValidatorInterface, currentUserProvider, accessCheckerInterface);
+                metricRestrictionValidatorInterface, currentUserProvider, accessCheckerInterface, auditLogService);
     }
 
     @Bean
@@ -70,8 +77,9 @@ public class ConfigurationClass {
 
     @Bean
     public WagonTestDataServiceInterface wagonTestDataService(WagonRepository wagonRepository,
-                                                              JdbcTemplate jdbcTemplate) {
-        return new WagonTestDataService(wagonRepository, jdbcTemplate);
+                                                              JdbcTemplate jdbcTemplate,
+                                                              AuditLogServiceInterface auditLogService) {
+        return new WagonTestDataService(wagonRepository, jdbcTemplate, auditLogService);
     }
 
     @Bean
@@ -83,16 +91,19 @@ public class ConfigurationClass {
     public WagonMetricServiceInterface wagonMetricService(WagonRepository wagonRepository,
                                                           MetricServiceInterface metricServiceInterface,
                                                           MetricValueRepository metricValueRepository,
-                                                          MetricRestrictionValidatorInterface metricRestrictionValidator) {
+                                                          MetricRestrictionValidatorInterface metricRestrictionValidator,
+                                                          AuditLogServiceInterface auditLogService) {
         return new WagonMetricService(wagonRepository, metricServiceInterface,
-                metricValueRepository, metricRestrictionValidator);
+                metricValueRepository, metricRestrictionValidator, auditLogService);
     }
 
     @Bean
     public MetricTestDataServiceInterface metricTestDataService(MetricValueRepository metricValueRepository,
                                                                 MetricRepository metricRepository,
-                                                                MetricRestrictionValidatorInterface metricRestrictionValidatorInterface) {
-        return new MetricDataService(metricValueRepository, metricRepository, metricRestrictionValidatorInterface);
+                                                                MetricRestrictionValidatorInterface metricRestrictionValidatorInterface,
+                                                                AuditLogServiceInterface auditLogService
+    ) {
+        return new MetricDataService(metricValueRepository, metricRepository, metricRestrictionValidatorInterface, auditLogService);
     }
 
     @Bean
@@ -118,8 +129,8 @@ public class ConfigurationClass {
     //бин для UserService
     @Bean
     public UserServiceInterface userServiceInterface(UserRepository userRepository, PasswordEncoder passwordEncoder,
-                                                     RoleServiceInterface roleServiceInterface){
-        return new UserService(userRepository, passwordEncoder, roleServiceInterface);
+                                                     RoleServiceInterface roleServiceInterface, AuditLogServiceInterface auditLogService){
+        return new UserService(userRepository, passwordEncoder, roleServiceInterface, auditLogService);
     }
 
     //Бин для UserDetailsService
@@ -144,5 +155,12 @@ public class ConfigurationClass {
                                                 BlockRepository blockRepository) {
         return new AccessChecker(metricAccessRepository, blockViewRepository,
                 metricValueRepository, metricRepository, blockRepository);
+    }
+
+    //бин для логики логгирования
+    @Bean
+    public AuditLogServiceInterface auditLogService(AuditLogRepository auditLogRepository,
+                                                    CurrentUserProvider currentUserProvider) {
+        return new AuditLogService(auditLogRepository, currentUserProvider);
     }
 }

@@ -16,3 +16,8 @@ export const addMetricValue = async (data) => {
     const response = await axiosInstance.post('/metric-value', data)
     return response.data
 }
+
+export const deleteMetricValue = async (valueId) => {
+    const response = await axiosInstance.delete(`/metric-value/${valueId}`)
+    return response.data
+}
