@@ -43,24 +43,20 @@ public class SecurityConfigurationPage {
                         .successHandler((request, response, authentication) -> {
                             String origin = request.getHeader("Origin");
                             if ("http://localhost:5173".equals(origin)) {
-                                // React-фронт (Vite Proxy): отдаем 200 OK без редиректа
                                 response.setStatus(200);
                                 response.setContentType("application/json");
                                 response.getWriter().write("{\"success\":true}");
                             } else {
-                                // Thymeleaf (MVC): стандартный редирект
                                 response.sendRedirect("/");
                             }
                         })
                         .failureHandler((request, response, exception) -> {
                             String origin = request.getHeader("Origin");
                             if ("http://localhost:5173".equals(origin)) {
-                                // React-фронт: отдаем 401 JSON
                                 response.setStatus(401);
                                 response.setContentType("application/json");
                                 response.getWriter().write("{\"error\":\"Unauthorized\"}");
                             } else {
-                                // Thymeleaf (MVC): стандартный редирект с ошибкой
                                 response.sendRedirect("/login?error");
                             }
                         })

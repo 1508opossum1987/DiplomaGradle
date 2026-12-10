@@ -48,7 +48,7 @@ export default function AdminBlocksPage() {
       setError(null)
       loadBlocks()
     } catch (err) {
-      if (err.response?.status === 409) setError('Нельзя удалить блок: в нём есть метрики.')
+      if (err.response?.status === 409) setError('Нельзя удалить блок: в нём есть показатели.')
       else setError('Ошибка удаления блока.')
     }
   }

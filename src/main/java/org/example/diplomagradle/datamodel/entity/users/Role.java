@@ -2,7 +2,6 @@ package org.example.diplomagradle.datamodel.entity.users;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Audited;
 
 import java.util.Set;
 

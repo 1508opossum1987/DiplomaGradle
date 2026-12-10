@@ -8,7 +8,6 @@ import org.example.diplomagradle.datamodel.repository.MetricValueRepository;
 import org.example.diplomagradle.service.audit.AuditLogServiceInterface;
 import org.example.diplomagradle.service.block.BlockServiceInterface;
 import org.example.diplomagradle.service.block.InvalidIdBlockException;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

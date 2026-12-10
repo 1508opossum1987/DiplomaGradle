@@ -1,7 +1,6 @@
 package org.example.diplomagradle.service.metricValue;
 
 import org.example.diplomagradle.datamodel.entity.MetricValue;
-import org.example.diplomagradle.service.metric.MetricValues;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.math.BigDecimal;
@@ -12,9 +11,6 @@ public interface MetricValueServiceInterface {
     //добавить запись всех значений показателя по id Metric
     @PreAuthorize("@accessChecker.canEditByMetricId(authentication, #values.metricId())")
     public void addMetricValue(MetricValueValues values);
-
-    //добавить запись всех значений показателя по id Metric
-    //public void addMetricValueByIdMetric(Long idMetric, MetricValueValues values);
 
     //получить таблицу всех значений показателей
     public List<MetricValue> getAllMetricValues();
@@ -53,7 +49,7 @@ public interface MetricValueServiceInterface {
     @PreAuthorize("@accessChecker.canEditByMetricValueId(authentication, #metricValueId)")
     public void patchPlanFactByMetricValueIdMonthYear(Long metricValueId, Integer year, Integer month, BigDecimal newPlan, BigDecimal newFact);
 
-    //удалить ОДНО значение метрики по id
+    //удалить ОДНО значение показателя по id
     public void deleteMetricValueById(Long valueId);
 
 }

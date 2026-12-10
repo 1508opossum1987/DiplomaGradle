@@ -219,7 +219,7 @@ public class MetricService implements MetricServiceInterface {
         return metrics;
     }
 
-    //изменение границ метрик
+    //изменение границ показателей
     @Override
     public void patchMetricMinMaxById(Long id, BigDecimal minValue, BigDecimal maxValue) {
         if (id == null || id <= 0) {

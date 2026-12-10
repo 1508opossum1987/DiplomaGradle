@@ -3,7 +3,6 @@ package org.example.diplomagradle.datamodel.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;
-
 import java.util.Set;
 
 //сущность с названиями блоков показателей

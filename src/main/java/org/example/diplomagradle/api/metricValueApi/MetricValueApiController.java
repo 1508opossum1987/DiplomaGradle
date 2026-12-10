@@ -37,7 +37,7 @@ public class MetricValueApiController {
         return (new StringMessage("Success"));
     }
 
-    //получение всех записей значений показателей (только по доступным метрикам)
+    //получение всех записей значений показателей (только по доступным показателям)
     @GetMapping
     public List<MetricValue> getAllMetricValuesApi(){
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

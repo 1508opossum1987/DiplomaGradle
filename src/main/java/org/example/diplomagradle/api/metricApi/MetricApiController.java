@@ -98,13 +98,14 @@ public class MetricApiController {
         return (new StringMessage("Success"));
     }
 
+    //изменение единицы измерения показателя с поиском по Id
     @PatchMapping("/unit/by-id/{id}")
     public StringMessage patchMetricUnitByIdApi (@PathVariable Long id, @RequestParam String newUnit) {
         metricServiceInterface.patchMetricUnitById(id, newUnit);
         return (new StringMessage("Success"));
     }
 
-    //изменение границ показателя
+    //изменение границ показателя по Id
     @PatchMapping("/min-max/by-id/{id}")
     public StringMessage patchMetricMinMaxByIdApi(@PathVariable Long id,
                                                   @RequestParam(required = false) BigDecimal minValue,

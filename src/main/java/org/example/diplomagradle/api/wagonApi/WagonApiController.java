@@ -81,7 +81,7 @@ public class WagonApiController {
         return new StringMessage("Success");
     }
 
-    //генерация данных за 2024-01 - 2026-09
+    //генерация данных за 2024-01 - 2026-11
     @PostMapping("/generate-history")
     public StringMessage generateHistoryApi() {
         wagonTestDataServiceInterface.generateHistory();

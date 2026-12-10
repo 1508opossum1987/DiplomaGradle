@@ -18,7 +18,7 @@ public class MetricValueExceptionHandler {
 
     @ExceptionHandler(InvalidMetricValueValuesException.class)
     public ResponseEntity<String> handleMetricValueValues(InvalidMetricValueValuesException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(DuplicateMetricValueException.class)

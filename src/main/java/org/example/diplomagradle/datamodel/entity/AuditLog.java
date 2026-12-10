@@ -1,7 +1,6 @@
 package org.example.diplomagradle.datamodel.entity;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 
 //сущность лога
@@ -13,21 +12,27 @@ public class AuditLog {
     @Column(name = "f_id")
     private Long id;
 
+    //имя юзера
     @Column(name = "f_username", nullable = false)
     private String username;
 
+    //действие
     @Column(name = "f_action", nullable = false)
     private String action;
 
+    //тип сущности
     @Column(name = "f_entity_type", nullable = false)
     private String entityType;
 
+    //Id сущности
     @Column(name = "f_entity_id")
     private Long entityId;
 
+    //детали
     @Column(name = "f_details")
     private String details;
 
+    //дата и время изменения
     @Column(name = "f_created_at", nullable = false)
     private LocalDateTime createdAt;
 

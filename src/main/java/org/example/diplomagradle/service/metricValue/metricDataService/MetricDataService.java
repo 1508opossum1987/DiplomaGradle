@@ -69,7 +69,7 @@ public class MetricDataService implements MetricTestDataServiceInterface {
                 String.format("generated manual metrics for %d/%d", year, month));
     }
 
-    //служебный месяц для генерации значений показателя за месяц, без валидации периода
+    //служебный метод для генерации значений показателя за месяц, без валидации периода
     private void generateMonth(Integer year, Integer month) {
         List<Metric> metrics = metricRepository.findByType(MetricsType.MANUAL);
 
@@ -85,7 +85,7 @@ public class MetricDataService implements MetricTestDataServiceInterface {
             if (existing.isPresent()) {
                 MetricValue metricValue = existing.get();
                 metricValue.setFact(fact);
-                metricValue.setUpdatedBy("system");//заглушка для будущего
+                metricValue.setUpdatedBy("system");//заглушка при генерации системой
                 metricValue.setUpdatedAt(LocalDateTime.now());
                 metricValueRepository.save(metricValue);
                 continue; //переход к следующему показателю
@@ -104,11 +104,11 @@ public class MetricDataService implements MetricTestDataServiceInterface {
         }
     }
 
-    //генерация ручных показателей за период с 2024-01 по 2026-11
+    //генерация ручных показателей за период с 2024-01 по 2026-12
     @Override
     public void generateAllManual() {
         YearMonth start = YearMonth.of(2024, 1);
-        YearMonth end = YearMonth.of(2026, 11);
+        YearMonth end = YearMonth.of(2026, 12);
 
         YearMonth current = start;
         while (!current.isAfter(end)) {
@@ -130,8 +130,6 @@ public class MetricDataService implements MetricTestDataServiceInterface {
         double maxD = max.doubleValue();
         double value = minD + random.nextDouble() * (maxD - minD);
 
-        //return BigDecimal.valueOf(value).setScale(1, RoundingMode.HALF_UP);//приведение к нужнйо форме записи в БД
-
         //если нужно целочисленное значение - после запятой 0
         //иначе 1 знак
         BigDecimal result = BigDecimal.valueOf(value);
@@ -140,7 +138,7 @@ public class MetricDataService implements MetricTestDataServiceInterface {
                 : result.setScale(1, RoundingMode.HALF_UP);
     }
 
-    //служебный класс, выбирающий по единице измеренеия показатели, для которых
+    //служебный класс, выбирающий по единице измерения показатели, для которых
     //значение должно быть целым
     private boolean isIntegerUnit(String unit) {
         if (unit == null) {

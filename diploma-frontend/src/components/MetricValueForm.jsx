@@ -83,7 +83,7 @@ export default function MetricValueForm({ value, metricId, metricType, values, o
                 } else if (status === 403) {
                     setError('У вас нет прав на добавление значений.')
                 } else if (status === 400) {
-                    setError('Некорректные данные.')
+                    setError('Значение вне допустимых границ или некорректно.')
                 } else {
                     setError('Ошибка при сохранении.')
                 }

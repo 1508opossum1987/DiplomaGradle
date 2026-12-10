@@ -96,7 +96,7 @@ public class AdminPageController {
         return "redirect:/admin/info-center";
     }
 
-    //получить страницу формы создания новой метрики
+    //получить страницу формы создания нового показателя
     @GetMapping("/admin/info-center/block/{blockId}/metric/new")
     public String newMetricForm(@PathVariable Long blockId, Model model) {
         Block block = blockServiceInterface.getBlockById(blockId);
@@ -105,7 +105,7 @@ public class AdminPageController {
         return "admin/admin-metric-form";
     }
 
-    //создать метрику
+    //создать показатель
     @PostMapping("/admin/info-center/block/{blockId}/metric")
     public String createMetric(@PathVariable Long blockId,
                                @RequestParam String metricName,
@@ -130,7 +130,7 @@ public class AdminPageController {
         return "redirect:/admin/info-center";
     }
 
-    //получить форму редактирования метрики
+    //получить форму редактирования показателя
     @GetMapping("/admin/info-center/metric/{id}/edit")
     public String editMetricForm(@PathVariable Long id, Model model) {
         Metric metric = metricServiceInterface.getMetricById(id);
@@ -138,7 +138,7 @@ public class AdminPageController {
         return "admin/admin-metric-edit";
     }
 
-    //редактировать метрику
+    //редактировать показатель
     @PostMapping("/admin/info-center/metric/{id}/edit")
     public String editMetric(@PathVariable Long id,
                              @RequestParam String metricName,
@@ -164,7 +164,7 @@ public class AdminPageController {
         return "redirect:/admin/info-center";
     }
 
-    //удалить метрику
+    //удалить показатель
     @PostMapping("/admin/info-center/metric/{id}/delete")
     public String deleteMetric(@PathVariable Long id,
                                RedirectAttributes redirectAttributes) {
@@ -179,7 +179,7 @@ public class AdminPageController {
         return "redirect:/admin/info-center";
     }
 
-    //получение значений метрик
+    //получение значений показателей
     @GetMapping("/admin/info-center/metric/{id}/values")
     public String metricValuesPage(@PathVariable Long id, Model model) {
         Metric metric = metricServiceInterface.getMetricById(id);
@@ -197,7 +197,7 @@ public class AdminPageController {
         return "admin/admin-metric-values";
     }
 
-    //добавление значения метрики
+    //добавление значения показателя
     @PostMapping("/admin/info-center/metric/{id}/values")
     public String createMetricValue(@PathVariable Long id,
                                     @RequestParam Integer year,
@@ -218,7 +218,7 @@ public class AdminPageController {
         return "redirect:/admin/info-center/metric/" + id + "/values";
     }
 
-    //вспомогательный класс-record для работы с блоками и метриками
+    //вспомогательный класс-record для работы с блоками и показателями
     public record BlockWithMetrics(Block block, List<Metric> metrics) {}
 
     //получить форму редактирования значения показателя
@@ -237,7 +237,7 @@ public class AdminPageController {
         return "admin/admin-metric-value-edit";
     }
 
-    //редактировать значение метрики
+    //редактировать значение показателя
     @PostMapping("/admin/info-center/metric/{metricId}/values/{valueId}/edit")
     public String editMetricValue(@PathVariable("metricId") Long metricId,
                                   @PathVariable("valueId") Long valueId,
@@ -256,7 +256,7 @@ public class AdminPageController {
         return "redirect:/admin/info-center/metric/" + metricId + "/values";
     }
 
-    //удалить значение метрики
+    //удалить значение показателя
     @PostMapping("/admin/info-center/metric/{metricId}/values/{valueId}/delete")
     public String deleteMetricValue(@PathVariable("metricId") Long metricId,
                                     @PathVariable("valueId") Long valueId,

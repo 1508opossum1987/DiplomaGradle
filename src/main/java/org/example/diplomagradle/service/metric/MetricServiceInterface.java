@@ -43,6 +43,6 @@ public interface MetricServiceInterface {
     //получить показатели по названию блока показателей Block
     public List<Metric> getMetricByTitleBlock(String blockTitle);
 
-    //установка макс мин значений метрик
+    //установка макс мин значений показателей
     public void patchMetricMinMaxById(Long id, BigDecimal minValue, BigDecimal maxValue);
 }

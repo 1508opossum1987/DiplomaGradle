@@ -42,7 +42,7 @@ export default function AdminMetricPage() {
             setValues(sortedValues)
             setError(null)
         } catch (err) {
-            setError('Не удалось загрузить данные метрики.')
+            setError('Не удалось загрузить данные показателя.')
         } finally {
             setLoading(false)
         }
@@ -87,7 +87,7 @@ export default function AdminMetricPage() {
 
     if (loading) return <div className="metric-page-status">Загрузка данных...</div>
     if (error) return <div className="metric-page-status metric-page-status--error">{error}</div>
-    if (!metric) return <div className="metric-page-status">Метрика не найдена</div>
+    if (!metric) return <div className="metric-page-status">Показатель не найден</div>
 
     const { planColor, factColor } = getColorsForBlock(metric.block?.title)
 

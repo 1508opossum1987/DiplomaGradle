@@ -24,11 +24,13 @@ public class MainPageController {
         this.accessCheckerInterface = accessCheckerInterface;
     }
 
+    //переход на страницу запрета доступа
     @GetMapping("/access-denied")
     public String accessDenied() {
         return "error/403";
     }
 
+    //переход на главную
     @GetMapping("/")
     public String mainPage(@RequestParam(required = false) Integer year,
                            @RequestParam(required = false) Integer month,

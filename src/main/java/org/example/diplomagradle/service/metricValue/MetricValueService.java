@@ -366,32 +366,7 @@ public class MetricValueService implements MetricValueServiceInterface{
                 String.format("plan: %s → %s, fact: %s → %s", oldPlan, newPlan, oldFact, newFact));
     }
 
-//    //метод для проверки вхождения плановых и фактических значений показателя в допустимые
-//    //границы minValue, maxValue, установленные для показателя
-//    private void validateRestrictions(Metric metric, BigDecimal plan, BigDecimal fact) {
-//        if (metric.getMinValue() != null) {
-//            if (plan != null && plan.compareTo(metric.getMinValue()) < 0) {
-//                throw new InvalidMetricValueValuesException(
-//                        "plan below min value for metric '" + metric.getMetricName() + "': " + metric.getMinValue());
-//            }
-//            if (fact != null && fact.compareTo(metric.getMinValue()) < 0) {
-//                throw new InvalidMetricValueValuesException(
-//                        "fact below min value for metric '" + metric.getMetricName() + "': " + metric.getMinValue());
-//            }
-//        }
-//        if (metric.getMaxValue() != null) {
-//            if (plan != null && plan.compareTo(metric.getMaxValue()) > 0) {
-//                throw new InvalidMetricValueValuesException(
-//                        "plan above max value for metric '" + metric.getMetricName() + "': " + metric.getMaxValue());
-//            }
-//            if (fact != null && fact.compareTo(metric.getMaxValue()) > 0) {
-//                throw new InvalidMetricValueValuesException(
-//                        "fact above max value for metric '" + metric.getMetricName() + "': " + metric.getMaxValue());
-//            }
-//        }
-//    }
-
-    //удалить одно значение метрики по id
+    //удалить одно значение показателя по id
     @Override
     public void deleteMetricValueById(Long valueId) {
         if (valueId == null || valueId <= 0) {
@@ -405,5 +380,4 @@ public class MetricValueService implements MetricValueServiceInterface{
                 String.format("deleted metric value: metricId=%d, period=%d/%d",
                         value.getMetric().getId(), value.getMonth(), value.getYear()));
     }
-
 }

@@ -33,6 +33,7 @@ public class MetricPageController {
         this.metricValueServiceInterface = metricValueServiceInterface;
     }
 
+    //переход на страницу показателя
     @GetMapping("/metric/{metricId}")
     @PreAuthorize("@accessChecker.canViewMetric(authentication, #metricId)")
     public String metricPage(@PathVariable Long metricId, Model model) {
@@ -46,6 +47,7 @@ public class MetricPageController {
         return "metric";
     }
 
+    //переход на страницу редактирования показателя
     @GetMapping("/metric/{metricId}/edit/{valueId}")
     @PreAuthorize("@accessChecker.canEditByMetricValueId(authentication, #valueId)")
     public String editMetricValuePage(@PathVariable Long metricId,
@@ -66,6 +68,7 @@ public class MetricPageController {
         return "metric-edit";
     }
 
+    //редактирование показателя
     @PostMapping("/metric/{metricId}/edit/{valueId}")
     public String editMetricValue(@PathVariable Long metricId,
                                   @PathVariable Long valueId,
@@ -76,5 +79,4 @@ public class MetricPageController {
         metricValueServiceInterface.patchPlanFactByMetricValueIdMonthYear(valueId, year, month, plan, fact);
         return "redirect:/metric/" + metricId;
     }
-
 }

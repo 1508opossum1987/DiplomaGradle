@@ -16,5 +16,6 @@ public interface PageServiceInterface {
     //страница показателей со значениями
     List<MetricValuePageDto> getMetricValues(Long metricId);
 
+    //реализация изменения значений показателя
     MetricValueEditDto getEditData(Long valueId);
 }

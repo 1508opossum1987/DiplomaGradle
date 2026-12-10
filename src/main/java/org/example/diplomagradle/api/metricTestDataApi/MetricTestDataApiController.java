@@ -29,6 +29,7 @@ public class MetricTestDataApiController {
         return new StringMessage("Success");
     }
 
+    //помесячная генерация показателей
     @PostMapping("/generate")
     public StringMessage generateForMonthApi(@RequestParam Integer year, @RequestParam Integer month) {
         metricTestDataServiceInterface.generateForMonth(year, month);

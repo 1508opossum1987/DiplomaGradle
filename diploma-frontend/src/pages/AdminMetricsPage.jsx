@@ -1,3 +1,3 @@
 export default function AdminMetricsPage() {
-    return <div>Управление метриками (в разработке)</div>
+    return <div>Управление показателями (в разработке)</div>
 }

@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.hibernate.annotations.Check;
-import org.hibernate.annotations.DialectOverride;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -48,12 +47,10 @@ public class MetricValue {
     private BigDecimal fact;
 
     //кто последний изменил показатель
-    //TODO - здесь впоследствии планируется подброс сделать User-ов
     @Column(name="f_updated_by")
     private String updatedBy;
 
     //дата последнего изменения показателя
-    //TODO - здесь впоследствии планируется подброс сделать User-ов
     @JsonFormat(pattern = "dd:MM:yyyy HH:mm")
     @Column(name="f_updated_at")
     private LocalDateTime updatedAt;

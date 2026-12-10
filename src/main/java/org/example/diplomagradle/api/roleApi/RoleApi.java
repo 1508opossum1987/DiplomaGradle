@@ -37,7 +37,7 @@ public class RoleApi {
         return (new StringMessage("Success"));
     }
 
-    //удаление роли по имени
+    //удаление роли по названию
     @DeleteMapping("/{name}")
     public StringMessage deleteRoleByName(String name){
         roleServiceInterface.deleteRoleByName(name);

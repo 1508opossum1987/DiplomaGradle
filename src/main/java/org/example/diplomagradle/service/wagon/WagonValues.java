@@ -60,7 +60,6 @@ public record WagonValues(Long number, WagonCategory category, WagonOperationTyp
         if (!isDeparture && departureAt != null) {
             throw new InvalidWagonValuesException(this, "departureAt must be null when lastOperation is not DEPARTURE");
         }
-
         //если категория вагона - не местный, то у него не может быть погрузки или выгрузки
         if (category != WagonCategory.LOCAL && loading != LoadingType.NONE) {
             throw new InvalidWagonValuesException(this, "loading must be NONE for non-LOCAL wagons");

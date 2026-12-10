@@ -20,7 +20,7 @@ public class TestDataService implements TestDataServiceInterface{
     public void generateAll() {
         //для расчетных показателей, зависящих от вагонов - в цикле
         YearMonth start = YearMonth.of(2024, 1);
-        YearMonth end = YearMonth.of(2026, 9);
+        YearMonth end = YearMonth.of(2026, 12);
 
         YearMonth current = start;
         while (!current.isAfter(end)) {

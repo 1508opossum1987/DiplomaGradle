@@ -42,6 +42,7 @@ public class PageService implements PageServiceInterface {
         this.metricValueRepository = metricValueRepository;
     }
 
+    //главная
     @Override
     public List<BlockPageDto> getMainPageData(Integer year, Integer month) {
         List<Block> blocks = blockRepository.findAll();
@@ -75,6 +76,7 @@ public class PageService implements PageServiceInterface {
         return result;
     }
 
+    //страница блоков
     @Override
     public BlockPageDto getBlockPageData(Long blockId, Integer year, Integer month) {
         Block block = blockRepository.findById(blockId)
@@ -104,6 +106,7 @@ public class PageService implements PageServiceInterface {
         );
     }
 
+    //страница показателей со значениями
     @Override
     public List<MetricValuePageDto> getMetricValues(Long metricId) {
         List<MetricValue> values = metricValueRepository.findByMetricIdOrderByYearDescMonthDesc(metricId);
@@ -128,6 +131,7 @@ public class PageService implements PageServiceInterface {
         return result;
     }
 
+    //реализация изменения значений показателя
     @Override
     public MetricValueEditDto getEditData(Long valueId) {
         MetricValue value = metricValueRepository.findById(valueId)

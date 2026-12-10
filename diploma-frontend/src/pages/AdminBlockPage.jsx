@@ -105,10 +105,10 @@ export default function AdminBlockPage() {
     }
 
     const handleDeleteMetric = async (metricId) => {
-        if (!window.confirm('Удалить метрику?')) return
+        if (!window.confirm('Удалить показатель?')) return
         try {
             await deleteMetric(metricId)
-            setActionMessage({ type: 'success', text: 'Метрика удалена.' })
+            setActionMessage({ type: 'success', text: 'Показатель удален.' })
             await loadData()
         } catch (err) {
             setActionMessage({ type: 'error', text: 'Ошибка удаления.' })
@@ -160,7 +160,7 @@ export default function AdminBlockPage() {
 
             <div className="metric-page__toolbar">
                 <button className="btn-add" onClick={() => { setEditingMetric(null); setIsMetricModalOpen(true) }}>
-                    Добавить метрику
+                    Добавить показатель
                 </button>
             </div>
 

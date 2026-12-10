@@ -4,7 +4,6 @@ import org.example.diplomagradle.datamodel.entity.Block;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
-import java.util.Optional;
 
 //интерфейс для обработки задач с сущностью Block
 public interface BlockServiceInterface {

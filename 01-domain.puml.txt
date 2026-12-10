@@ -1,0 +1,379 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam nodesep 40
+skinparam ranksep 60
+
+package "entity" {
+
+  class Block {
+    - id: Long
+    - title: String
+  }
+
+  class Metric {
+    - id: Long
+    - metricName: String
+    - unit: String
+    - type: MetricsType
+    - minValue: BigDecimal
+    - maxValue: BigDecimal
+  }
+
+  class MetricValue {
+    - id: Long
+    - month: Integer
+    - year: Integer
+    - plan: BigDecimal
+    - fact: BigDecimal
+    - updatedBy: String
+    - updatedAt: LocalDateTime
+  }
+
+  class MetricAccess {
+    - id: Long
+  }
+
+  class BlockView {
+    - id: Long
+  }
+
+  class AuditLog {
+    - id: Long
+    - username: String
+    - action: String
+    - entityType: String
+    - entityId: Long
+    - details: String
+    - createdAt: LocalDateTime
+  }
+
+  enum MetricsType {
+    MANUAL
+    CALCULATED
+  }
+
+  class Role {
+    - id: Long
+    - name: String
+  }
+
+  class User {
+    - id: Long
+    - username: String
+    - password: String
+    - enabled: Boolean
+    - name: String
+    - email: String
+  }
+
+  class Wagon {
+    - id: Long
+    - number: Long
+    - category: WagonCategory
+    - lastOperation: WagonOperationType
+    - lastOperationAt: LocalDateTime
+    - arrivalAt: LocalDateTime
+    - departureAt: LocalDateTime
+    - loading: LoadingType
+  }
+
+  enum WagonCategory {
+    TRANSIT_WITHOUT_PROCESSING
+    TRANSIT_WITH_PROCESSING
+    LOCAL
+  }
+
+  enum WagonOperationType {
+    ARRIVAL
+    DEPARTURE
+    LOADING
+    UNLOADING
+    REPAIR
+    PROCESSING
+    SPOTTING
+    REMOVAL
+    WAITING_SPOTTING
+    WAITING_REMOVAL
+    WAITING_REPAIR
+    WAITING_OPER
+    DISBANDMENT
+  }
+
+  enum LoadingType {
+    NONE
+    LOADING
+    UNLOADING
+    BOTH
+  }
+}
+
+package "repository" {
+  interface BlockRepository
+  interface BlockViewRepository
+  interface MetricAccessRepository
+  interface MetricRepository
+  interface MetricValueRepository
+  interface RoleRepository
+  interface UserRepository
+  interface WagonRepository
+  interface AuditLogRepository
+}
+
+package "service" {
+
+  interface BlockServiceInterface {
+    + putBlock(title: String)
+    + getAllBlocks(): List<Block>
+    + getBlockById(id: Long): Block
+    + getBlockByTitle(title: String): Block
+    + deleteBlockById(id: Long)
+    + deleteAllBlocks()
+  }
+  class BlockService
+
+  interface MetricServiceInterface {
+    + addMetric(values: MetricValues)
+    + getAllMetrics(): List<Metric>
+    + getMetricById(id: Long): Metric
+    + getMetricByName(name: String): Metric
+    + getMetricByTitleBlock(blockTitle: String): List<Metric>
+    + patchMetricNameById(id: Long, newName: String)
+    + patchMetricNameByName(oldName: String, newName: String)
+    + patchMetricUnitById(id: Long, newUnit: String)
+    + patchMetricUnitByName(name: String, newUnit: String)
+    + patchMetricMinMaxById(id: Long, minValue: BigDecimal, maxValue: BigDecimal)
+    + deleteMetricById(id: Long)
+    + deleteAllMetrics()
+  }
+  class MetricService
+
+  interface MetricValueServiceInterface {
+    + addMetricValue(values: MetricValueValues)
+    + getAllMetricValues(): List<MetricValue>
+    + getAllMetricValuesByMetricId(idMetric: Long): List<MetricValue>
+    + getAllMetricValuesByMetricName(metricName: String): List<MetricValue>
+    + putAllMetricValuesByMetricNameMonthYear(...)
+    + putAllMetricValuesByMetricValueIdMonthYear(...)
+    + patchPlanByMetricNameMonthYear(...)
+    + patchFactByMetricNameMonthYear(...)
+    + patchPlanFactByMetricValueIdMonthYear(...)
+    + deleteAllMetricValuesByMetricId(idMetric: Long)
+    + deleteAllMetricValuesByMetricName(metricName: String)
+    + deleteMetricValueById(valueId: Long)
+  }
+  class MetricValueService
+
+  interface UserServiceInterface {
+    + getAllUsers(): List<User>
+    + getUserByUsername(username: String): User
+    + addNewUser(values: UserValues)
+    + registerUser(values: RegisterUserValues)
+    + changeUserByUsername(username: String, values: UserValues)
+    + changeEnabledUserByUsername(username: String)
+    + deleteUserByUsername(username: String)
+  }
+  class UserService
+
+  interface RoleServiceInterface {
+    + getAllRoles(): List<Role>
+    + getRoleByName(name: String): Role
+  }
+  class RoleService
+
+  interface WagonServiceInterface {
+    + getAllWagons(): List<Wagon>
+    + getWagonById(wagonId: Long): Wagon
+    + getWagonByNumber(wagonNumber: Long): Wagon
+    + getWagonsByMonth(year: Integer, month: Integer): List<Wagon>
+    + addWagon(wagonValues: WagonValues)
+    + deleteWagonById(wagonId: Long)
+    + deleteWagonByNumber(wagonNumber: Long)
+  }
+  class WagonService
+
+  interface WagonMetricServiceInterface {
+    + calculateAndSaveForMonth(year: Integer, month: Integer)
+  }
+  class WagonMetricService
+
+  interface WagonTestDataServiceInterface {
+    + generateForMonth(year: Integer, month: Integer)
+    + generateHistory()
+  }
+  class WagonTestDataService
+
+  interface MetricTestDataServiceInterface {
+    + generateForMonth(year: Integer, month: Integer)
+    + generateAllManual()
+  }
+  class MetricDataService
+
+  interface TestDataServiceInterface {
+    + generateAll()
+  }
+  class TestDataService
+
+  interface AuditLogServiceInterface {
+    + log(action: String, entityType: String, entityId: Long, details: String)
+    + logForUser(username: String, action: String, entityType: String, entityId: Long, details: String)
+  }
+  class AuditLogService
+
+  interface PageServiceInterface
+  class PageService
+}
+
+package "security" {
+
+  interface AccessCheckerInterface {
+    + canEditByMetricId(auth, metricId: Long): boolean
+    + canEditByMetricValueId(auth, metricValueId: Long): boolean
+    + canViewBlock(auth, blockId: Long): boolean
+    + canViewMetric(auth, metricId: Long): boolean
+  }
+  class AccessChecker
+
+  class CurrentUserProvider {
+    + getCurrentUserName(): String
+    + getCurrentUser(): User
+  }
+}
+
+package "dto/record" {
+
+  class MetricValues {
+    + metricName: String
+    + unit: String
+    + type: MetricsType
+    + blockId: Long
+    + minValue: BigDecimal
+  }
+
+  class MetricValueValues {
+    + metricId: Long
+    + month: Integer
+    + year: Integer
+    + plan: BigDecimal
+    + fact: BigDecimal
+    + updatedBy: String
+  }
+
+  class UserValues {
+    + username: String
+    + password: String
+    + name: String
+    + email: String
+    + role: Role
+    + enabled: Boolean
+  }
+
+  class RegisterUserValues {
+    + username: String
+    + password: String
+    + name: String
+    + email: String
+  }
+
+  class WagonValues {
+    + number: Long
+    + category: WagonCategory
+    + lastOperation: WagonOperationType
+    + lastOperationAt: LocalDateTime
+    + arrivalAt: LocalDateTime
+    + departureAt: LocalDateTime
+    + loading: LoadingType
+  }
+}
+
+' === Связи сущностей ===
+Block "1" -- "*" Metric : содержит >
+Metric "1" -- "*" MetricValue : имеет >
+Metric "1" -- "*" MetricAccess : доступ >
+Role "1" -- "*" MetricAccess : выдаёт >
+Block "1" -- "*" BlockView : виден >
+Role "1" -- "*" BlockView : видит >
+Role "1" -- "*" User : назначается >
+Metric "*" -- "1" MetricsType : тип
+Wagon "*" -- "1" WagonCategory
+Wagon "*" -- "1" WagonOperationType
+Wagon "*" -- "1" LoadingType
+
+' === Реализация интерфейсов ===
+BlockServiceInterface <|.. BlockService
+MetricServiceInterface <|.. MetricService
+MetricValueServiceInterface <|.. MetricValueService
+UserServiceInterface <|.. UserService
+RoleServiceInterface <|.. RoleService
+WagonServiceInterface <|.. WagonService
+WagonMetricServiceInterface <|.. WagonMetricService
+WagonTestDataServiceInterface <|.. WagonTestDataService
+MetricTestDataServiceInterface <|.. MetricDataService
+TestDataServiceInterface <|.. TestDataService
+AuditLogServiceInterface <|.. AuditLogService
+PageServiceInterface <|.. PageService
+AccessCheckerInterface <|.. AccessChecker
+
+' === Репозитории → сущности ===
+BlockRepository --> Block
+BlockViewRepository --> BlockView
+MetricAccessRepository --> MetricAccess
+MetricRepository --> Metric
+MetricValueRepository --> MetricValue
+RoleRepository --> Role
+UserRepository --> User
+WagonRepository --> Wagon
+AuditLogRepository --> AuditLog
+
+' === Сервисы → репозитории / другие сервисы ===
+BlockService --> BlockRepository
+BlockService --> MetricRepository
+BlockService --> BlockViewRepository
+BlockService --> RoleRepository
+BlockService --> AuditLogServiceInterface
+
+MetricService --> MetricRepository
+MetricService --> MetricValueRepository
+MetricService --> BlockServiceInterface
+MetricService --> AuditLogServiceInterface
+
+MetricValueService --> MetricValueRepository
+MetricValueService --> MetricServiceInterface
+MetricValueService --> AccessCheckerInterface
+MetricValueService --> CurrentUserProvider
+MetricValueService --> AuditLogServiceInterface
+
+UserService --> UserRepository
+UserService --> RoleServiceInterface
+UserService --> AuditLogServiceInterface
+
+RoleService --> RoleRepository
+WagonService --> WagonRepository
+
+WagonMetricService --> WagonRepository
+WagonMetricService --> MetricServiceInterface
+WagonMetricService --> MetricValueRepository
+WagonMetricService --> AuditLogServiceInterface
+
+WagonTestDataService --> WagonRepository
+WagonTestDataService --> AuditLogServiceInterface
+
+MetricDataService --> MetricRepository
+MetricDataService --> MetricValueRepository
+MetricDataService --> AuditLogServiceInterface
+
+TestDataService --> WagonMetricServiceInterface
+TestDataService --> MetricTestDataServiceInterface
+
+AuditLogService --> AuditLogRepository
+AuditLogService --> CurrentUserProvider
+
+AccessChecker --> BlockRepository
+AccessChecker --> MetricRepository
+AccessChecker --> MetricValueRepository
+AccessChecker --> MetricAccessRepository
+AccessChecker --> BlockViewRepository
+
+@enduml

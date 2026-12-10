@@ -1,6 +1,5 @@
 package org.example.diplomagradle.service.user;
 
-import org.example.diplomagradle.datamodel.entity.users.Role;
 import org.example.diplomagradle.datamodel.entity.users.User;
 import org.springframework.security.access.prepost.PreAuthorize;
 

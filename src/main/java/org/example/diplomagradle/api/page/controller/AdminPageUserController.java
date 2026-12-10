@@ -157,6 +157,7 @@ public class AdminPageUserController {
         return "redirect:/admin/users";
     }
 
+    //вспомогательный метод - список ролей
     private List<Role> roles() {
         try {
             return roleServiceInterface.getAllRoles().stream()

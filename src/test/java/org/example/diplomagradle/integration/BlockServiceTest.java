@@ -7,8 +7,6 @@ import org.example.diplomagradle.datamodel.repository.BlockRepository;
 import org.example.diplomagradle.datamodel.repository.MetricRepository;
 import org.example.diplomagradle.service.block.BlockHasMetricsException;
 import org.example.diplomagradle.service.block.BlockServiceInterface;
-import org.example.diplomagradle.service.block.DuplicateTitleBlockException;
-import org.example.diplomagradle.service.block.EmptyBlocksException;
 import org.example.diplomagradle.service.block.InvalidIdBlockException;
 import org.example.diplomagradle.service.block.InvalidTitleBlockException;
 import org.junit.jupiter.api.AfterEach;

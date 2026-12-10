@@ -2,7 +2,6 @@ package org.example.diplomagradle.datamodel.repository;
 
 import org.example.diplomagradle.datamodel.entity.MetricValue;
 import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.util.List;
 import java.util.Optional;
 

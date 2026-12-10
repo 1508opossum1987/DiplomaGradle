@@ -76,11 +76,11 @@ public class WagonTestDataService implements WagonTestDataServiceInterface{
                 String.format("generated wagons for %d/%d", year, month));
     }
 
-    //генерация истории 2024-01 по 2026-11
+    //генерация истории 2024-01 по 2026-12
     @Override
     public void generateHistory() {
         YearMonth start = YearMonth.of(2024, 1);
-        YearMonth end = YearMonth.of(2026, 11);
+        YearMonth end = YearMonth.of(2026, 12);
 
         YearMonth current = start;
         while (!current.isAfter(end)) {

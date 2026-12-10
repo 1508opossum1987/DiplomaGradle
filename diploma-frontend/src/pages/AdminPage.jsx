@@ -14,7 +14,7 @@ export default function AdminPage() {
             <div className="admin-panels">
                 <div className="admin-panel">
                     <h3>Управление показателями</h3>
-                    <p>Блоки, метрики, значения показателей.</p>
+                    <p>Блоки, показатели, значения показателей.</p>
                     <button className="btn-admin" onClick={() => navigate('/admin/blocks')}>
                         Перейти
                     </button>

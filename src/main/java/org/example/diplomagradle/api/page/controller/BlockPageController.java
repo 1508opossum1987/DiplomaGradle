@@ -19,6 +19,7 @@ public class BlockPageController {
         this.pageServiceInterface = pageServiceInterface;
     }
 
+    //получить блок показателей по Id
     @GetMapping("/block/{blockId}")
     @PreAuthorize("@accessChecker.canViewBlock(authentication, #blockId)")
     public String blockPage(@PathVariable Long blockId,

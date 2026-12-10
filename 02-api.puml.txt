@@ -1,0 +1,171 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam nodesep 20
+skinparam ranksep 40
+skinparam defaultFontSize 11
+
+top to bottom direction
+
+package "api (REST)" {
+
+  class BlockApiController {
+    + getAllBlocksApi()
+    + getBlockByIdApi(id)
+    + getBlockByTitleApi(title)
+    + putBlockApi(title)
+    + deleteBlockByIdApi(id)
+    + deleteAllBlocksApi()
+  }
+
+  class MetricApiController {
+    + addMetricApi(values)
+    + getAllMetricsApi()
+    + getMetricByIdApi(id)
+    + getMetricByNameApi(name)
+    + patchMetricNameByIdApi(id, newName)
+    + patchMetricNameByNameApi(oldName, newName)
+    + patchMetricUnitByIdApi(id, newUnit)
+    + patchMetricUnitByNameApi(name, newUnit)
+    + patchMetricMinMaxByIdApi(id, min, max)
+    + deleteMetricByIdApi(id)
+    + deleteAllMetricsApi()
+  }
+
+  class MetricValueApiController {
+    + addMetricValueByIdMetricApi(values)
+    + getAllMetricValuesApi()
+    + getAllMetricValuesByMetricIdApi(idMetric)
+    + getAllMetricValuesByMetricNameApi(metricName)
+    + putAllMetricValuesByMetricNameMonthYearApi(...)
+    + putAllMetricValuesByMetricValueIdMonthYearApi(...)
+    + patchPlanByMetricNameMonthYearApi(...)
+    + patchFactByMetricNameMonthYearApi(...)
+    + patchPlanFactByMetricValueIdMonthYearApi(...)
+    + deleteAllMetricValuesByMetricIdApi(idMetric)
+    + deleteAllMetricValuesByMetricNameApi(metricName)
+    + deleteMetricValueByIdApi(valueId)
+  }
+
+  class UserApiController {
+    + addUserApi(values)
+    + registerUserApi(values)
+    + getAllUsersApi()
+    + getUserByUsernameApi(username)
+    + getCurrentUserApi()
+    + deleteUserByUsernameApi(username)
+    + changeEnabledUserByUsernameApi(username)
+    + changeUserByUsernameApi(username, values)
+  }
+
+  class RoleApi {
+    + getAllRolesApi()
+    + getRoleByNameApi(name)
+  }
+
+  class WagonApiController {
+    + getAllWagonsApi()
+    + addWagonApi(values)
+    + getWagonByIdApi(wagonId)
+    + getWagonByNumberApi(wagonNumber)
+    + getWagonsByMonthApi(year, month)
+    + deleteWagonByIdApi(wagonId)
+    + deleteWagonByNumberApi(wagonNumber)
+    + generateForMonthApi(year, month)
+    + generateHistoryApi()
+    + calculateMetricsForMonthApi(year, month)
+  }
+
+  class MetricTestDataApiController {
+    + generateAllApi()
+    + generateForMonthApi(year, month)
+  }
+
+  class AuditApiController {
+    + getAll()
+  }
+
+  class CurrentUserResponse {
+    + username: String
+    + name: String
+    + role: String
+  }
+
+  class StringMessage {
+    + message: String
+  }
+}
+
+package "page.controller (MVC)" {
+  class MainPageController
+  class BlockPageController
+  class MetricPageController
+  class AdminPageController
+  class AdminPageUserController
+  class LoginPageController
+  class RegisterPageController
+}
+
+package "page.dto" {
+  class BlockPageDto
+  class MetricPageDto
+  class MetricValuePageDto
+  class MetricValueEditDto
+}
+
+package "service (интерфейсы)" {
+  interface BlockServiceInterface
+  interface MetricServiceInterface
+  interface MetricValueServiceInterface
+  interface UserServiceInterface
+  interface RoleServiceInterface
+  interface WagonServiceInterface
+  interface WagonMetricServiceInterface
+  interface WagonTestDataServiceInterface
+  interface MetricTestDataServiceInterface
+  interface TestDataServiceInterface
+  interface AuditLogServiceInterface
+  interface AccessCheckerInterface
+}
+
+' === REST-контроллеры → сервисы ===
+BlockApiController ..> BlockServiceInterface
+BlockApiController ..> AccessCheckerInterface
+MetricApiController ..> MetricServiceInterface
+MetricApiController ..> AccessCheckerInterface
+MetricValueApiController ..> MetricValueServiceInterface
+MetricValueApiController ..> AccessCheckerInterface
+UserApiController ..> UserServiceInterface
+RoleApi ..> RoleServiceInterface
+WagonApiController ..> WagonServiceInterface
+WagonApiController ..> WagonTestDataServiceInterface
+WagonApiController ..> WagonMetricServiceInterface
+MetricTestDataApiController ..> TestDataServiceInterface
+MetricTestDataApiController ..> MetricTestDataServiceInterface
+AuditApiController ..> AuditLogServiceInterface
+
+' === Page-контроллеры → сервисы ===
+MainPageController ..> BlockServiceInterface
+MainPageController ..> MetricServiceInterface
+MainPageController ..> AccessCheckerInterface
+BlockPageController ..> BlockServiceInterface
+BlockPageController ..> MetricServiceInterface
+BlockPageController ..> AccessCheckerInterface
+MetricPageController ..> MetricServiceInterface
+MetricPageController ..> MetricValueServiceInterface
+MetricPageController ..> AccessCheckerInterface
+AdminPageController ..> BlockServiceInterface
+AdminPageController ..> MetricServiceInterface
+AdminPageController ..> MetricValueServiceInterface
+AdminPageUserController ..> UserServiceInterface
+AdminPageUserController ..> RoleServiceInterface
+
+' === Page DTO ===
+BlockPageController ..> BlockPageDto
+MetricPageController ..> MetricPageDto
+MetricPageController ..> MetricValuePageDto
+AdminPageController ..> MetricValueEditDto
+
+@enduml

@@ -2,7 +2,6 @@ package org.example.diplomagradle.datamodel.repository;
 
 import org.example.diplomagradle.datamodel.entity.MetricAccess;
 import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.util.List;
 
 //интерфейс - репозиторий для таблица доступа по ролям для редактирования

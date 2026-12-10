@@ -1,6 +1,5 @@
 package org.example.diplomagradle.security;
 
-import jakarta.persistence.EntityNotFoundException;
 import org.example.diplomagradle.datamodel.repository.*;
 import org.example.diplomagradle.service.block.InvalidIdBlockException;
 import org.example.diplomagradle.service.metric.InvalidIdMetricException;
@@ -136,6 +135,4 @@ public class AccessChecker implements AccessCheckerInterface{
         }
         return false;
     }
-
-
 }

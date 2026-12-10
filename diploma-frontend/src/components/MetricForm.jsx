@@ -62,7 +62,7 @@ export default function MetricForm({ blockId, metric, onClose, onSuccess }) {
         } catch (err) {
             const status = err.response?.status
             if (status === 403) setError('У вас нет прав на это действие.')
-            else if (status === 409) setError('Метрика с таким названием уже существует.')
+            else if (status === 409) setError('Показатель с таким названием уже существует.')
             else if (status === 400) setError('Некорректные данные. Проверьте min/max.')
             else setError('Ошибка сохранения.')
         } finally {
@@ -73,7 +73,7 @@ export default function MetricForm({ blockId, metric, onClose, onSuccess }) {
     return (
         <div className="modal-overlay">
             <div className="modal-content" style={{ maxWidth: 700 }}>
-                <h3>{isEdit ? 'Редактирование метрики' : 'Добавление метрики'}</h3>
+                <h3>{isEdit ? 'Редактирование показателя' : 'Добавление показателя'}</h3>
 
                 <form onSubmit={handleSubmit}>
                     <div className="modal-row">

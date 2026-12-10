@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-//контроллер для обработки регистрации пользователя на странице
+//контроллер для обработки регистрации пользователя на странице не реализовано
 @Controller
 public class RegisterPageController {
     private final UserServiceInterface userServiceInterface;

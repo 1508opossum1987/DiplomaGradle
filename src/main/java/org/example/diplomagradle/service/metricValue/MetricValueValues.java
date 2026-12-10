@@ -37,17 +37,9 @@ public record MetricValueValues(@JsonProperty("metricId") Long metricId, @JsonPr
             throw new InvalidMetricValueValuesException(this, "it is so early for fact");
         }
 
-//        if (plan == null) {
-//            throw new InvalidMetricValueValuesException(this, "plan is null");
-//        }
-
         if (plan != null && plan.compareTo(BigDecimal.ZERO) < 0) {
             throw new InvalidMetricValueValuesException(this, "plan is incorrect");
         }
-
-//        if (fact == null) {
-//            throw new InvalidMetricValueValuesException(this, "fact is null");
-//        }
 
         if (fact != null && fact.compareTo(BigDecimal.ZERO) < 0) {
             throw new InvalidMetricValueValuesException(this, "fact is incorrect");
