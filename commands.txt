@@ -1,0 +1,14 @@
+./gradlew clean bootJar - сборка jar
+docker compose up --build -d - запуск MVC
+docker compose down - остановить контейнер
+docker compose down -v - остановить контейнер с удалением данных
+docker compose -f docker-compose.full.yml up --build -d - запуск full
+docker ps - проверка статуса
+docker compose -f docker-compose.full.yml up -d db - запуск БД отдельно
+docker compose -f docker-compose.full.yml up -d backend - запуск бекенда отдельно
+docker compose -f docker-compose.full.yml up -d frontend - запуск фронтенда отдельно
+cd diploma-frontend - переход в папку фронта
+npm run build - запуск фронта без докера
+cd .. - возврат в корень
+docker save -o backend.tar diplomagradle-backend:latest - сохранить образ в файл
+docker load -i backend.tar - загрузить образ из файла

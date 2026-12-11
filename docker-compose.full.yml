@@ -1,0 +1,36 @@
+services:
+  db:
+    container_name: info-center-db-full
+    image: postgres:18
+    ports:
+      - "5434:5432"
+    environment:
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=info_center_db
+    volumes:
+      - db_full_data:/var/lib/postgresql
+
+  backend:
+    container_name: info-center-backend-full
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/info_center_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+    depends_on:
+      - db
+
+  frontend:
+    container_name: info-center-frontend-full
+    build:
+      context: ./diploma-frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_full_data:
