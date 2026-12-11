@@ -13,6 +13,10 @@ import org.example.diplomagradle.service.metric.MetricServiceInterface;
 import org.example.diplomagradle.service.metric.MetricValues;
 import org.example.diplomagradle.service.metricValue.*;
 import org.example.diplomagradle.service.metric.MetricHasMetricValuesException;
+import org.example.diplomagradle.service.metricValue.metricDataService.MetricTestDataServiceInterface;
+import org.example.diplomagradle.service.metricValue.metricDataService.TestDataServiceInterface;
+import org.example.diplomagradle.service.wagon.WagonTestDataServiceInterface;
+import org.example.diplomagradle.service.wagon.wagonMetric.WagonMetricServiceInterface;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -33,13 +38,25 @@ public class AdminPageController {
     private final BlockServiceInterface blockServiceInterface;
     private final MetricServiceInterface metricServiceInterface;
     private final MetricValueServiceInterface metricValueServiceInterface;
+    private final WagonTestDataServiceInterface wagonTestDataServiceInterface;
+    private final WagonMetricServiceInterface wagonMetricServiceInterface;
+    private final MetricTestDataServiceInterface metricTestDataServiceInterface;
+    private final TestDataServiceInterface testDataServiceInterface;
 
     public AdminPageController(BlockServiceInterface blockServiceInterface,
                                MetricServiceInterface metricServiceInterface,
-                               MetricValueServiceInterface metricValueServiceInterface) {
+                               MetricValueServiceInterface metricValueServiceInterface,
+                               WagonTestDataServiceInterface wagonTestDataServiceInterface,
+                               WagonMetricServiceInterface wagonMetricServiceInterface,
+                               MetricTestDataServiceInterface metricTestDataServiceInterface,
+                               TestDataServiceInterface testDataServiceInterface) {
         this.blockServiceInterface = blockServiceInterface;
         this.metricServiceInterface = metricServiceInterface;
         this.metricValueServiceInterface = metricValueServiceInterface;
+        this.wagonTestDataServiceInterface = wagonTestDataServiceInterface;
+        this.wagonMetricServiceInterface = wagonMetricServiceInterface;
+        this.metricTestDataServiceInterface = metricTestDataServiceInterface;
+        this.testDataServiceInterface = testDataServiceInterface;
     }
 
     //получить страницу админа
@@ -268,5 +285,57 @@ public class AdminPageController {
             redirectAttributes.addFlashAttribute("error", "Ошибка: " + ex.getMessage());
         }
         return "redirect:/admin/info-center/metric/" + metricId + "/values";
+    }
+
+    //сгенерировать вагоны за текущий месяц
+    @PostMapping("/admin/info-center/generate/wagons")
+    public String generateWagons(RedirectAttributes ra) {
+        try {
+            YearMonth now = YearMonth.now();
+            wagonTestDataServiceInterface.generateForMonth(now.getYear(), now.getMonthValue());
+            ra.addFlashAttribute("success", "Вагоны сгенерированы за " + now);
+        } catch (Exception ex) {
+            ra.addFlashAttribute("error", "Ошибка генерации вагонов: " + ex.getMessage());
+        }
+        return "redirect:/admin/info-center";
+    }
+
+    //пересчет расчетных показателей за текущий месяц
+    @PostMapping("/admin/info-center/generate/calculate")
+    public String calculateMetrics(RedirectAttributes ra) {
+        try {
+            YearMonth now = YearMonth.now();
+            wagonMetricServiceInterface.calculateAndSaveForMonth(now.getYear(), now.getMonthValue());
+            ra.addFlashAttribute("success", "Расчётные показатели пересчитаны за " + now);
+        } catch (Exception ex) {
+            ra.addFlashAttribute("error", "Ошибка пересчёта: " + ex.getMessage());
+        }
+        return "redirect:/admin/info-center";
+    }
+
+    //сгенерировать ручные показатели за текущий месяц
+    @PostMapping("/admin/info-center/generate/manual")
+    public String generateManualMetrics(RedirectAttributes ra) {
+        try {
+            YearMonth now = YearMonth.now();
+            metricTestDataServiceInterface.generateForMonth(now.getYear(), now.getMonthValue());
+            ra.addFlashAttribute("success", "Ручные показатели сгенерированы за " + now);
+        } catch (Exception ex) {
+            ra.addFlashAttribute("error", "Ошибка генерации ручных показателей: " + ex.getMessage());
+        }
+        return "redirect:/admin/info-center";
+    }
+
+    //сгенерировать все показатели за весь период
+    @PostMapping("/admin/info-center/generate/all")
+    public String generateAll(RedirectAttributes ra) {
+        try {
+            wagonTestDataServiceInterface.generateHistory();
+            testDataServiceInterface.generateAll();
+            ra.addFlashAttribute("success", "Все данные сгенерированы за 2024-01 … 2026-12");
+        } catch (Exception ex) {
+            ra.addFlashAttribute("error", "Ошибка генерации: " + ex.getMessage());
+        }
+        return "redirect:/admin/info-center";
     }
 }

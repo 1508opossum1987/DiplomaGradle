@@ -48,3 +48,8 @@ export const updateMetricMinMax = async (id, minValue, maxValue) => {
   const response = await axiosInstance.patch(`/metric/min-max/by-id/${id}?${params.toString()}`)
   return response.data
 }
+
+export const generateAllMetrics = async () => {
+  const response = await axiosInstance.post('/metric-test-data/generate-all')
+  return response.data
+}

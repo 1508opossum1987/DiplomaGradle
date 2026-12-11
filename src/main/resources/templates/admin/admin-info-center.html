@@ -10,7 +10,26 @@
     <a th:href="@{/admin}" class="btn btn-link mb-2">← В админку</a>
 
     <h1 class="mb-4">Управление показателями</h1>
-
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Генерация тестовых данных</h5>
+            <p class="text-muted mb-2">Действия для текущего месяца</p>
+            <div class="d-flex flex-wrap gap-2">
+                <form th:action="@{/admin/info-center/generate/wagons}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-secondary">Сгенерировать вагоны</button>
+                </form>
+                <form th:action="@{/admin/info-center/generate/calculate}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-primary">Пересчитать показатели</button>
+                </form>
+                <form th:action="@{/admin/info-center/generate/manual}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-success">Сгенерировать ручные</button>
+                </form>
+                <form th:action="@{/admin/info-center/generate/all}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger">Сгенерировать всё</button>
+                </form>
+            </div>
+        </div>
+    </div>
     <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
     <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
@@ -31,22 +50,23 @@
 
     <div class="block-card mb-3" th:each="row : ${blocks}"
          th:classappend="${row.block.title == 'Безопасность' ? 'block-safety' :
-                          row.block.title == 'Качество' ? 'block-quality' :
-                          row.block.title == 'Производство' ? 'block-production' :
-                          row.block.title == 'Экономика' ? 'block-economy' :
-                          row.block.title == 'Корпоративная культура' ? 'block-culture' : 'block-default'}">
+                      (row.block.title == 'Качество' ? 'block-quality' :
+                      (row.block.title == 'Производство' ? 'block-production' :
+                      (row.block.title == 'Экономика' ? 'block-economy' :
+                      (row.block.title == 'Корпоративная культура' ? 'block-culture' : 'block-default'))))}">
 
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h3 class="mb-0" th:text="${row.block.title}">Безопасность</h3>
             <div class="d-flex gap-2">
                 <a class="btn btn-sm btn-dark text-white"
                    th:href="@{/admin/info-center/block/{id}/metric/new(id=${row.block.id})}">
-                    Добавить метрику
+                    Добавить показатель
                 </a>
                 <form th:action="@{/admin/info-center/block/{id}/delete(id=${row.block.id})}"
                       method="post" class="d-inline">
                     <button type="submit" class="btn btn-sm btn-danger"
-                            onclick="return confirm('Удалить блок?')">Удалить блок</button>
+                            onclick="return confirm('Удалить блок?')">Удалить блок
+                    </button>
                 </form>
             </div>
         </div>
@@ -78,8 +98,12 @@
                 <td th:text="${metric.metricName}">Травматизм</td>
                 <td th:text="${metric.unit}">случай</td>
                 <td th:text="${metric.type}">MANUAL</td>
-                <td class="num-cell" th:text="${metric.minValue != null ? #numbers.formatDecimal(metric.minValue, 1, 1) : '—'}">0.0</td>
-                <td class="num-cell" th:text="${metric.maxValue != null ? #numbers.formatDecimal(metric.maxValue, 1, 1) : '—'}">2.0</td>
+                <td class="num-cell"
+                    th:text="${metric.minValue != null ? #numbers.formatDecimal(metric.minValue, 1, 1) : '—'}">0.0
+                </td>
+                <td class="num-cell"
+                    th:text="${metric.maxValue != null ? #numbers.formatDecimal(metric.maxValue, 1, 1) : '—'}">2.0
+                </td>
                 <td class="text-end">
                     <a class="btn btn-sm btn-outline-secondary"
                        th:href="@{/admin/info-center/metric/{id}/edit(id=${metric.id})}">
@@ -92,12 +116,13 @@
                     <form th:action="@{/admin/info-center/metric/{id}/delete(id=${metric.id})}"
                           method="post" class="d-inline">
                         <button type="submit" class="btn btn-sm btn-outline-danger"
-                                onclick="return confirm('Удалить показатель?')">Удалить</button>
+                                onclick="return confirm('Удалить показатель?')">Удалить
+                        </button>
                     </form>
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(row.metrics)}">
-                <td colspan="7" class="text-center text-muted">Метрик нет</td>
+                <td colspan="7" class="text-center text-muted">Показателей нет</td>
             </tr>
             </tbody>
         </table>

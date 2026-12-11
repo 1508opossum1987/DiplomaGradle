@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getBlockById } from '../api/blocksApi'
-import { getAllMetrics, deleteMetric, generateManualMetricsForMonth } from '../api/metricsApi'
-import { generateWagonsForMonth, calculateMetricsForMonth } from '../api/wagonApi'
+import { getAllMetrics, deleteMetric, generateManualMetricsForMonth, generateAllMetrics } from '../api/metricsApi'
+import { generateWagonsForMonth, calculateMetricsForMonth, generateWagonHistory } from '../api/wagonApi'
 import { useAuth } from '../context/AuthContext'
 import MetricForm from '../components/MetricForm'
 import '../styles/block-page.css'
@@ -104,6 +104,24 @@ export default function AdminBlockPage() {
         }
     }
 
+    const handleGenerateAll = async () => {
+        setGenerating(true)
+        setActionMessage(null)
+        try {
+            await generateWagonHistory()
+            await generateAllMetrics()
+            setActionMessage({ type: 'success', text: 'Все данные сгенерированы за 2024-01 … 2026-12.' })
+            await loadData()
+        } catch (err) {
+            setActionMessage({
+                type: 'error',
+                text: 'Ошибка генерации: ' + (err.response?.data || err.message),
+            })
+        } finally {
+            setGenerating(false)
+        }
+    }
+
     const handleDeleteMetric = async (metricId) => {
         if (!window.confirm('Удалить показатель?')) return
         try {
@@ -142,13 +160,16 @@ export default function AdminBlockPage() {
 
             <div className="block-page__admin-actions" style={{ marginBottom: '20px' }}>
                 <button type="button" className="btn-generate" onClick={handleGenerateWagons} disabled={generating}>
-                    {generating ? '...' : 'Сгенерировать вагоны'}
+                    {generating ? '...' : 'Сгенерировать вагоны (месяц)'}
                 </button>
                 <button type="button" className="btn-calculate" onClick={handleCalculateMetrics} disabled={generating}>
-                    {generating ? '...' : 'Пересчитать показатели'}
+                    {generating ? '...' : 'Пересчитать показатели (месяц)'}
                 </button>
                 <button type="button" className="btn-generate-manual" onClick={handleGenerateManualMetrics} disabled={generating}>
-                    {generating ? '...' : 'Сгенерировать ручные'}
+                    {generating ? '...' : 'Сгенерировать ручные (месяц)'}
+                </button>
+                <button type="button" className="btn-generate-all" onClick={handleGenerateAll} disabled={generating}>
+                    {generating ? '...' : 'Сгенерировать всё'}
                 </button>
             </div>
 

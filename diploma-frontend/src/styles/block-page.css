@@ -52,7 +52,8 @@
 
 .btn-generate,
 .btn-calculate,
-.btn-generate-manual {
+.btn-generate-manual,
+.btn-generate-all {
     padding: 8px 16px;
     border: none;
     border-radius: 4px;
@@ -85,9 +86,17 @@
     background: #157347;
 }
 
+.btn-generate-all {
+    background: #dc3545;
+}
+.btn-generate-all:hover {
+    background: #bb2d3b;
+}
+
 .btn-generate:disabled,
 .btn-calculate:disabled,
-.btn-generate-manual:disabled {
+.btn-generate-manual:disabled,
+.btn-generate-all:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
