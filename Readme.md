@@ -84,6 +84,7 @@ DiplomaGradle/
    `bash`
    docker exec -it info-center-db psql -U postgres -c "CREATE DATABASE info_center_test_db;"
 
+   
 
 ### 2. Backend
 
@@ -98,6 +99,9 @@ DiplomaGradle/
    ./gradlew bootRun
    Backend будет доступен на http://localhost:8080. Flyway применит миграции V1–V12 при старте.
 
+   `bash`
+   docker compose up --build -d - запуск MVC
+
 
 ### 3. Frontend
 
@@ -107,6 +111,10 @@ DiplomaGradle/
    npm run dev
    Frontend будет доступен на http://localhost:5173. Vite проксирует /api, /login, /logout 
    на http://localhost:8080.
+
+   `bash`
+   docker compose -f docker-compose.full.yml up --build -d - запуск full
+   доступен на http://localhost
 
 
 ### 4. Тестовые учётные записи
