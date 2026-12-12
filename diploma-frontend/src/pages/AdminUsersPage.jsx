@@ -255,8 +255,7 @@ export default function AdminUsersPage() {
                                         type="password"
                                         value={form.password}
                                         onChange={(e) => setForm({ ...form, password: e.target.value })}
-                                        placeholder={editingUser ? 'Оставьте пустым, чтобы не менять' : ''}
-                                        required={!editingUser}
+                                        required
                                     />
                                 </div>
                             </div>

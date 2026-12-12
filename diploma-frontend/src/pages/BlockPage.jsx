@@ -3,21 +3,13 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getBlockById } from '../api/blocksApi'
 import { getAllMetrics } from '../api/metricsApi'
 import { getMetricValuesByMetricId } from '../api/metricValuesApi'
+import { useColorSettings } from '../context/ColorSettingsContext'
 import '../styles/block-page.css'
-
-function getBlockColorClass(title) {
-    const t = title.trim().toLowerCase()
-    if (t.includes('безопас')) return 'block-section--safety'
-    if (t.includes('качеств')) return 'block-section--quality'
-    if (t.includes('производ')) return 'block-section--production'
-    if (t.includes('эконом')) return 'block-section--economy'
-    if (t.includes('культур')) return 'block-section--culture'
-    return 'block-section--default'
-}
 
 export default function BlockPage() {
     const { id } = useParams()
     const navigate = useNavigate()
+    const { getColorsForBlock } = useColorSettings()
 
     const [block, setBlock] = useState(null)
     const [metricsData, setMetricsData] = useState([])
@@ -67,7 +59,7 @@ export default function BlockPage() {
     if (error) return <div className="block-page-status block-page-status--error">{error}</div>
     if (!block) return <div className="block-page-status">Блок не найден</div>
 
-    const colorClass = getBlockColorClass(block.title)
+    const { planColor } = getColorsForBlock(block.title)
 
     const months = [
         { value: 1, label: 'Январь' }, { value: 2, label: 'Февраль' },
@@ -85,8 +77,8 @@ export default function BlockPage() {
                 <button className="page-nav__home" onClick={() => navigate('/')}>На главную</button>
             </div>
 
-            <div className={`block-section ${colorClass}`} style={{ marginBottom: '30px' }}>
-                <div className="block-section__header">
+            <div className="block-section" style={{ marginBottom: '30px', borderColor: planColor }}>
+                <div className="block-section__header" style={{ backgroundColor: planColor }}>
                     <h1 className="block-section__title">{block.title}</h1>
                 </div>
             </div>

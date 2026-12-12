@@ -1,11 +1,19 @@
 package org.example.diplomagradle.service.user;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.example.diplomagradle.datamodel.entity.users.Role;
 
 //класс хранилище данных о User
-public record UserValues(String username, String password,
-                         Boolean enabled, Role role,
-                         String name, String email) {
+public record UserValues(
+        @JsonProperty("username") String username,
+        @JsonProperty("password") String password,
+        @JsonProperty("enabled") Boolean enabled,
+        @JsonProperty("role") Role role,
+        @JsonProperty("name") String name,
+        @JsonProperty("email") String email
+) {
+    @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
     public UserValues {
         //проверки имени пользователя
         if (username == null || username.trim().isEmpty()) {
@@ -25,8 +33,8 @@ public record UserValues(String username, String password,
         if (password.length() < 4 || password.length() > 20) {
             throw new InvalidUserValuesException(this, "password length must be between 4 and 20");
         }
-        if (!password.matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {//хотя бы одна буква и цифра
-            throw new InvalidUserValuesException(this, "username contents invalid symbols");
+        if (!password.matches("^[a-zA-Z0-9_.-]+$")) {
+            throw new InvalidUserValuesException(this, "password contents invalid symbols");
         }
 
         //проверка enabled
